@@ -16,34 +16,96 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
-stages:          # List of stages for jobs, and their order of execution
+stages: # List of stages for jobs, and their order of execution
   - build
+  - lint
   - test
-  - deploy
 
-build-job:       # This job runs in the build stage, which runs first.
+build-backend: # This job runs in the build stage, which runs first.
   stage: build
+  image: eclipse-temurin
   script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
+    - echo 'build backend'
+    # - cd backend
+    # - ./gradlew clean build -x test -x check
+  rules:
+    - when: always
+  allow_failure: false
 
-unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+lint_frontend:
+  stage: lint
+  image: node:18
   script:
-    - echo "Running unit tests... This will take about 60 seconds."
-    - sleep 60
-    - echo "Code coverage is 90%"
+    - echo 'frontend linter'
+    # - cd frontend
+    # - npm ci
+    # - npm install
+    # - npm eslint . --fix
+  rules:
+    - when: always
+  allow_failure: false
 
-lint-test-job:   # This job also runs in the test stage.
-  stage: test    # It can run at the same time as unit-test-job (in parallel).
+lint_backend:
+  stage: lint
+  image: eclipse-temurin
   script:
-    - echo "Linting code... This will take about 10 seconds."
-    - sleep 10
-    - echo "No lint issues found."
+    - echo 'backend linter'
+    # - cd backend
+    # - ./gradlew check
+  rules:
+    - when: always
+  allow_failure: false
 
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  environment: production
+test-frontend:
+  stage: test
+  image: node:18
   script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+    - echo 'frontend test'
+  #   - cd frontend
+  #   - npm install
+  #   - npm test -- --coverage
+  # artifacts:
+  #   paths:
+  #     - frontend/coverage
+  rules:
+    - when: always
+  # coverage: '/All\sfiles.*?\s+([\d\.]+)/'
+  allow_failure: false
+
+test-backend:
+  stage: test
+  image: gradle:7.5-jdk17
+  script:
+    - echo 'backend test'
+  #   - cd backend
+  #   - ./gradlew clean test
+  #   - ./gradlew jacocoTestReport
+  #   - awk -F"," '{ instructions += $4 + $5; covered += $5 } END { print covered, "/", instructions, " instructions covered"; print "Total coverage:", 100*covered/instructions,  "%"}' build/reports/jacoco/test/jacocoTestReport.csv
+  # artifacts:
+  #   paths:
+  #     - backend/build/reports/jacoco/test
+  rules:
+    - when: always
+  # coverage: '/Coverage:\s*([\d.]+)%/'
+  allow_failure: false
+
+test-python:
+  stage: test
+  # image: python:3.11-slim
+  # before_script:
+  #   - pip install -upgrade pip
+  #   - pip install -r python/requirements.txt
+  script:
+    - echo 'python test'
+  #   - cd python
+  #   - pytest --cov
+  #   - pytest --junitxml=report.xml
+  # artifacts:
+  #   paths:
+  #     - python/report.xml
+  #     - python/.coverage
+  #   reports:
+  #     junit: python/report.xml
+  rules:
+    - when: always
+  allow_failure: false
