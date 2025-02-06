@@ -70,7 +70,7 @@ services: # Defines the services that make up the application
       - swag-frontend # Network to allow reverse proxy to communicate with frontend
 
   python: # The Python application service
-    build: ./python-ingester # Builds the Docker image from the Dockerfile in the './python-ingester' directory
+    build: ./python # Builds the Docker image from the Dockerfile in the './python-ingester' directory
     environment: # Environment variables for the Python service
       - DB_HOST=database # Hostname for the MySQL database, 'database' is the service name in docker-compose
       - DB_DATABASE=template_db # The name of the database to use
