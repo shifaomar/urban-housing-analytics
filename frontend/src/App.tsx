@@ -38,11 +38,10 @@ const App: React.FC = () => {
       >
         <h2>Welcome to Our Project</h2>
         <p>
-          This is a placeholder for our project pitch. Here, you can describe the
-          core vision, objectives, and expected outcomes of the project.
+          This project will analyze the urban housing demand in Hamilton versus Toronto, examining factors like demographic needs (singles, families, single-income, unemployed, etc.) and comparing them with building starts and completions in both cities. The goal is to identify trends, disparities, and opportunities in the housing markets, providing valuable insights to guide real estate investment decisions. By understanding where supply meets demand, this analysis will support strategic investments and growth in both cities.
         </p>
         <p>
-          Stay tuned for more updates as we refine our plans and add new features!
+          Stay tuned for whats to come!
         </p>
       </section>
     </div>
