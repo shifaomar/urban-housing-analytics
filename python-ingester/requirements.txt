@@ -1,0 +1,4 @@
+requests    # For making RESTful calls
+pytest      # For unit testing
+pytest-cov  # For test coverage
+pymysql
