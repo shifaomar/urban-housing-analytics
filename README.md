@@ -1,5 +1,10 @@
 # Urban
 
+## Quick access user stories (temp)
+1. As a real estate investor, I want to see a comparison of single-family vs. multi-family housing starts and/or completions, so that I can decide which housing type is in higher demand.
+2. As an urban planner, I want to analyze the difference between housing supply and demand, so that I can recommend future housing plans.
+3. As a policy maker, I want to identify high-demand housing areas, so that I can use resources effectively.
+
 ## Description
 This project analyzes urban housing demand in Hamilton and Toronto, focusing on differences in housing requirements based on demographic and employment data. It's goal is to provide insights in the housing supply trends, helping real estate professionals make good decisions.
 The project uses employment data, housing starts, and completions to visualize: The distribution of single income and unemployed households relative to housing construction, trends in multi family vs. single family housing starts and completions and geographic differences in housing demand through heat maps and hierarchical relationships.
