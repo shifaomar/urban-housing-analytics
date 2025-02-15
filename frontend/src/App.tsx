@@ -1,6 +1,15 @@
-import React from 'react';
+import React, { useState, useEffect } from "react";
+import AddNote from "./components/AddNote";
+import NoteList from "./components/NoteList";
+import NoteCount from "./components/NoteCount";
+import HousingDataChart from "./components/HousingDataChart"; // New component for visualization
 
 const App: React.FC = () => {
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Define the callback to refresh the notes
+  const refreshNotes = () => setRefreshKey((prev) => prev + 1);
+
   return (
     <div
       className="App"
@@ -24,12 +33,12 @@ const App: React.FC = () => {
         <h1>Project Pitch</h1>
       </header>
 
-      {/* Project Pitch Content */}
+      {/* Introduction */}
       <section
         style={{
           backgroundColor: "#fff",
-          margin: "2em auto",
-          padding: "2em",
+          margin: "1em auto",
+          padding: "1em",
           borderRadius: "8px",
           maxWidth: "800px",
           boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
@@ -38,12 +47,20 @@ const App: React.FC = () => {
       >
         <h2>Welcome to Our Project</h2>
         <p>
-          This project will analyze the urban housing demand in Hamilton versus Toronto, examining factors like demographic needs (singles, families, single-income, unemployed, etc.) and comparing them with building starts and completions in both cities. The goal is to identify trends, disparities, and opportunities in the housing markets, providing valuable insights to guide real estate investment decisions. By understanding where supply meets demand, this analysis will support strategic investments and growth in both cities.
+          This project will analyze the urban housing demand in Hamilton versus
+          Toronto, examining demographic needs and comparing them with building
+          starts and completions.
         </p>
-        <p>
-          Stay tuned for whats to come!
-        </p>
+        <p>Stay tuned for what’s to come!</p>
       </section>
+
+      {/* New Housing Data Chart Component */}
+      <HousingDataChart />
+
+      {/* Pass the callback as a prop */}
+      <AddNote onNoteAdded={refreshNotes} />
+      <NoteList key={refreshKey} filter="all" />
+
     </div>
   );
 };
