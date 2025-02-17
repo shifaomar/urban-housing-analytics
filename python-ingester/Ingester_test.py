@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime
-from housing_ingester import HousingDataIngester  # Adjust the import if your file name differs
+from DataIngester import HousingDataIngester
 
 # --- Fake classes for testing record_exists and fetch_data ---
 class FakeCursor:
