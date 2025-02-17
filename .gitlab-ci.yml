@@ -96,7 +96,7 @@ test-python:
   stage: test
   image: python:3.11-slim
   before_script:
-    - pip install -upgrade pip
+    - pip install --upgrade pip
     - pip install -r python/requirements.txt
   script:
     - echo 'python test'
