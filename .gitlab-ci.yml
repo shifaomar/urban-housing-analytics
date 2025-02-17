@@ -100,7 +100,7 @@ test-python:
     - pip install -r python/requirements.txt
   script:
     - echo 'python test'
-    - cd python
+    - cd python-ingester
     - pytest --cov
     - pytest --junitxml=report.xml
   artifacts:
