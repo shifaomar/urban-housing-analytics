@@ -2,9 +2,9 @@ import os
 import requests
 import pymysql
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
-class DataIngester:
+class HousingDataIngester:
     def __init__(self):
         self.api_key = os.getenv("API_KEY")
         self.db_config = {
@@ -14,6 +14,7 @@ class DataIngester:
             "password": os.getenv("DB_PASSWORD", "pwd"),
             "database": os.getenv("DB_DATABASE", "template_db")
         }
+        print(f"Loaded API_KEY: {self.api_key}")
 
         self.api_urls = {
             "note": "https://cis-data-service.socs.uoguelph.ca/data/tasks",
@@ -23,6 +24,8 @@ class DataIngester:
             "housing_starts_completions": "https://cis-data-service.socs.uoguelph.ca/data/housing_starts_completions"
             
         }
+
+        self.date_stamp_file = "dateStamp.txt"
 
     # def fetch_data(self, url):
     #     headers = {"Apikey": self.api_key}
@@ -35,22 +38,75 @@ class DataIngester:
     #         print(f"Error fetching data: {response.status_code}")
     #         return []
 
-    def fetch_data(self, url):
-        headers = {"Apikey": self.api_key}
+
+    def get_last_ingestion_date(self):
+        """ Reads last ingestion date from `dateStamp.txt` """
         try:
-            response = requests.get(url, headers=headers, timeout=180)
+            with open(self.date_stamp_file, "r") as f:
+                date_str = f.read().strip()
+                return date_str if date_str else None
+        except FileNotFoundError:
+            return None
+
+    def update_ingestion_date(self):
+        """ Updates `dateStamp.txt` with the current date """
+        current_date = datetime.utcnow().strftime('%Y-%m-%d')
+        with open(self.date_stamp_file, "w") as f:
+            f.write(current_date)
+
+    # def fetch_data(self, url):
+    #     headers = {"Apikey": self.api_key}
+    #     try:
+    #         response = requests.get(url, headers=headers, timeout=180)
+    #         response.raise_for_status()
+    #         data = response.json()
+            
+    #         #DEBUG: Print first few records to inspect structure
+    #         print(f" Data fetched from {url}:")
+    #         print(json.dumps(data[:3], indent=2))  # Print first 3 records for debugging
+            
+    #         return data
+    #     except requests.exceptions.Timeout:
+    #         print(f" Timeout error: API took too long to respond ({url})")
+    #     except requests.exceptions.RequestException as e:
+    #         print(f" Error fetching data from {url}: {e}")
+    #     return []
+
+    def fetch_data(self, url):
+        """
+        Fetch data from the API. If a last ingestion date exists,
+        subtracts one day from it (overlap window) and fetches data
+        inserted after that date.
+        """
+        headers = {"Apikey": self.api_key}
+        params = {}
+
+        # Retrieve last ingestion date
+        last_date = self.get_last_ingestion_date()
+        if last_date:
+            try:
+                last_date_obj = datetime.strptime(last_date, '%Y-%m-%d')
+                # Subtract 1 day for overlap
+                overlap_date = (last_date_obj - timedelta(days=1)).strftime('%Y-%m-%d')
+                params["after"] = overlap_date  # API filter for fetching new data
+            except Exception as e:
+                print(f"Error parsing last ingestion date: {e}")
+                params["after"] = last_date  # Fallback
+
+        try:
+            response = requests.get(url, headers=headers, params=params, timeout=180)
             response.raise_for_status()
             data = response.json()
-            
-            # #DEBUG: Print first few records to inspect structure
-            # print(f" Data fetched from {url}:")
-            # print(json.dumps(data[:3], indent=2))  # Print first 3 records for debugging
-            
+
+            # Debugging: Print first 3 records for verification
+            print(f" Data fetched from {url}:")
+            print(json.dumps(data[:3], indent=2))  
+
             return data
         except requests.exceptions.Timeout:
-            print(f" Timeout error: API took too long to respond ({url})")
+            print(f"Timeout error: API took too long to respond ({url})")
         except requests.exceptions.RequestException as e:
-            print(f" Error fetching data from {url}: {e}")
+            print(f"Error fetching data from {url}: {e}")
         return []
 
 
@@ -58,6 +114,12 @@ class DataIngester:
         transformed = []
         
         for item in data:
+            year = item.get("Year")
+            month = item.get("Month")
+            cma = item.get("CMA", "Unknown")
+
+            date_str = f"{year}-{int(month):02d}-01"
+
             if table == "note":
                 transformed.append({
                     "id": item["id"],
@@ -137,20 +199,38 @@ class DataIngester:
                 })
                 
             elif table == "housing_starts_and_completions":
+                # --- Single-Family Housing Record ---
+                single_id = f"{year}-{month}-single-{cma}"
+                single_text = (
+                    f"Single Family in {cma} ({month}/{year}): "
+                    f"Starts {item.get('Singles_starts', 0)}, "
+                    f"Completions {item.get('Singles_complete', 0)}"
+                )
+                single_starts = item.get('Singles_starts', 0) or 1  # Avoid division by zero
+                single_progress = round((item.get('Singles_complete', 0) / single_starts) * 100, 2) if item.get('Singles_starts', 0) else 0
+                
                 transformed.append({
-                    "Year": item["Year"],
-                    "Month": item["Month"],
-                    "CMA": item["CMA"],
-                    "Singles_starts": item.get("Singles_starts", None),
-                    "Semis_starts": item.get("Semis_starts", None),
-                    "Row_starts": item.get("Row_starts", None),
-                    "Apt_other_starts": item.get("Apt_Other_starts", None),
-                    "Total_starts": item.get("Total_starts", None),
-                    "Singles_complete": item.get("Singles_complete", None),
-                    "Semis_complete": item.get("Semis_complete", None),
-                    "Row_complete": item.get("Row_complete", None),
-                    "Apt_other_complete": item.get("Apt_other_complete", None),
-                    "Total_complete": item.get("Total_complete", None)
+                    "id": single_id,
+                    "text": single_text,
+                    "progress": single_progress,
+                    "dueDate": date_str
+                })
+
+                # --- Multi-Family Housing Record ---
+                multi_id = f"{year}-{month}-multi-{cma}"
+                multi_text = (
+                    f"Multi Family in {cma} ({month}/{year}): "
+                    f"Starts {item.get('Apt_Other_starts', 0)}, "
+                    f"Completions {item.get('Apt_other_complete', 0)}"
+                )
+                multi_starts = item.get('Apt_Other_starts', 0) or 1  # Avoid division by zero
+                multi_progress = round((item.get('Apt_other_complete', 0) / multi_starts) * 100, 2) if item.get('Apt_Other_starts', 0) else 0
+                
+                transformed.append({
+                    "id": multi_id,
+                    "text": multi_text,
+                    "progress": multi_progress,
+                    "dueDate": date_str
                 })
         return transformed
 
@@ -287,5 +367,5 @@ class DataIngester:
         print("Data ingestion done")
 
 if __name__ == "__main__":
-    ingester = DataIngester()
+    ingester = HousingDataIngester()
     ingester.run()
