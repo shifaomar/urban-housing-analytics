@@ -27,6 +27,7 @@ build-backend: # This job runs in the build stage, which runs first.
   script:
     - echo 'build backend'
     - cd backend
+    - chmod +x gradlew
     - ./gradlew clean build -x test -x check
   rules:
     - when: always
