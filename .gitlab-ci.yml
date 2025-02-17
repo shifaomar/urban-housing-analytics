@@ -41,7 +41,7 @@ lint_frontend:
     - cd frontend
     - npm ci
     - npm install
-    - npm eslint . --fix
+    - npx eslint . --fix
   rules:
     - when: always
   allow_failure: false
