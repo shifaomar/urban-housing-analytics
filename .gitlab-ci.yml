@@ -26,8 +26,9 @@ build-backend: # This job runs in the build stage, which runs first.
   image: eclipse-temurin
   script:
     - echo 'build backend'
-    # - cd backend
-    # - ./gradlew clean build -x test -x check
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew clean build -x test -x check
   rules:
     - when: always
   allow_failure: false
@@ -37,10 +38,10 @@ lint_frontend:
   image: node:18
   script:
     - echo 'frontend linter'
-    # - cd frontend
-    # - npm ci
-    # - npm install
-    # - npm eslint . --fix
+    - cd frontend
+    - npm ci
+    - npm install
+    - npx eslint . --fix
   rules:
     - when: always
   allow_failure: false
@@ -50,8 +51,9 @@ lint_backend:
   image: eclipse-temurin
   script:
     - echo 'backend linter'
-    # - cd backend
-    # - ./gradlew check
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew check
   rules:
     - when: always
   allow_failure: false
@@ -61,15 +63,15 @@ test-frontend:
   image: node:18
   script:
     - echo 'frontend test'
-  #   - cd frontend
-  #   - npm install
-  #   - npm test -- --coverage
-  # artifacts:
-  #   paths:
-  #     - frontend/coverage
+    - cd frontend
+    - npm install
+    - npm test -- --coverage
+  artifacts:
+    paths:
+      - frontend/coverage
   rules:
     - when: always
-  # coverage: '/All\sfiles.*?\s+([\d\.]+)/'
+  coverage: '/All\sfiles.*?\s+([\d\.]+)/'
   allow_failure: false
 
 test-backend:
@@ -77,35 +79,41 @@ test-backend:
   image: gradle:7.5-jdk17
   script:
     - echo 'backend test'
-  #   - cd backend
-  #   - ./gradlew clean test
-  #   - ./gradlew jacocoTestReport
-  #   - awk -F"," '{ instructions += $4 + $5; covered += $5 } END { print covered, "/", instructions, " instructions covered"; print "Total coverage:", 100*covered/instructions,  "%"}' build/reports/jacoco/test/jacocoTestReport.csv
-  # artifacts:
-  #   paths:
-  #     - backend/build/reports/jacoco/test
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew clean test
+    - ./gradlew jacocoTestReport
+    - |
+      if [ -f build/reports/jacoco/test/jacocoTestReport.csv ]; then
+        awk -F"," '{ instructions += $4 + $5; covered += $5 } END { print covered, "/", instructions, " instructions covered"; print "Total coverage:", 100*covered/instructions,  "%"}' build/reports/jacoco/test/jacocoTestReport.csv;
+      else
+        echo "No jacoco coverage file found.";
+      fi
+  artifacts:
+    paths:
+      - backend/build/reports/jacoco/test
   rules:
     - when: always
-  # coverage: '/Coverage:\s*([\d.]+)%/'
+  coverage: '/Coverage:\s*([\d.]+)%/'
   allow_failure: false
 
 test-python:
   stage: test
-  # image: python:3.11-slim
-  # before_script:
-  #   - pip install -upgrade pip
-  #   - pip install -r python/requirements.txt
+  image: python:3.11-slim
+  before_script:
+    - pip install --upgrade pip
+    - pip install -r python-ingester/requirements.txt
   script:
     - echo 'python test'
-  #   - cd python
-  #   - pytest --cov
-  #   - pytest --junitxml=report.xml
-  # artifacts:
-  #   paths:
-  #     - python/report.xml
-  #     - python/.coverage
-  #   reports:
-  #     junit: python/report.xml
+    - cd python-ingester
+    - pytest --cov
+    - pytest --junitxml=report.xml
+  artifacts:
+    paths:
+      - python-ingester/report.xml
+      - python-ingester/.coverage
+    reports:
+      junit: python-ingester/report.xml
   rules:
     - when: always
   allow_failure: false

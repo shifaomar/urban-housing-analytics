@@ -1,14 +1,7 @@
-import React, { useState, useEffect } from "react";
-import AddNote from "./components/AddNote";
-import NoteList from "./components/NoteList";
-import NoteCount from "./components/NoteCount";
 import HousingDataChart from "./components/HousingDataChart"; // New component for visualization
-
+import React from 'react';
 const App: React.FC = () => {
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  // Define the callback to refresh the notes
-  const refreshNotes = () => setRefreshKey((prev) => prev + 1);
 
   return (
     <div
@@ -57,9 +50,6 @@ const App: React.FC = () => {
       {/* New Housing Data Chart Component */}
       <HousingDataChart />
 
-      {/* Pass the callback as a prop */}
-      <AddNote onNoteAdded={refreshNotes} />
-      <NoteList key={refreshKey} filter="all" />
 
     </div>
   );
