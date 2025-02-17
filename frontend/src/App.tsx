@@ -1,5 +1,5 @@
 import HousingDataChart from "./components/HousingDataChart"; // New component for visualization
-
+import React from 'react';
 const App: React.FC = () => {
 
 
