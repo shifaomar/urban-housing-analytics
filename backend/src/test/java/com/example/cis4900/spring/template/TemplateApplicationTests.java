@@ -1,8 +1,8 @@
-package com.example.cis4900.spring.template;
+// package com.example.cis4900.spring.template;
 
-import org.springframework.boot.test.context.SpringBootTest;
+// import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class TemplateApplicationTests {
+// @SpringBootTest
+// class TemplateApplicationTests {
 
-}
+// }
