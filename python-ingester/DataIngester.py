@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 class HousingDataIngester:
     def __init__(self):
-        self.api_key = os.getenv("API_KEY")
+        self.api_key = os.getenv("API_KEY", "qPLs3AEYG23ZEQFGHiI2hwtFAHTF226dF8RZb25mkS2HPjKirSgpYg")
         self.db_config = {
             "host": os.getenv("DB_HOST", "database"),
             "port": int(os.getenv("DB_PORT", 3306)),
