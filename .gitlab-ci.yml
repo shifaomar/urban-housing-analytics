@@ -97,7 +97,7 @@ test-python:
   image: python:3.11-slim
   before_script:
     - pip install --upgrade pip
-    - pip install -r python/requirements.txt
+    - pip install -r python-ingester/requirements.txt
   script:
     - echo 'python test'
     - cd python-ingester
@@ -105,10 +105,10 @@ test-python:
     - pytest --junitxml=report.xml
   artifacts:
     paths:
-      - python/report.xml
-      - python/.coverage
+      - python-ingester/report.xml
+      - python-ingester/.coverage
     reports:
-      junit: python/report.xml
+      junit: python-ingester/report.xml
   rules:
     - when: always
   allow_failure: false
