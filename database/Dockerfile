@@ -1,5 +1,5 @@
 # Use the mariadb image
-FROM mariadb
+FROM mariadb:latest
 
 # Copy all the files in the docker-entrypoint-initdb.d inside the container 
 # which will run automatically when the sql server will start
