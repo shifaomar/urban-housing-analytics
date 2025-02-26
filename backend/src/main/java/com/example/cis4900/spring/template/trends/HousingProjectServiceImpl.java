@@ -89,4 +89,10 @@ public class HousingProjectServiceImpl implements HousingProjectService {
         return startsCompletionsDao.getHousingStartsByCma(cma);
    }
 
+   @Override 
+   public List<HousingStartsAndCompletionsModel> getHousingCompletions(String cma)
+   {
+        return startsCompletionsDao.getHousingCompletionsByCma(cma);
+   }
+
 }

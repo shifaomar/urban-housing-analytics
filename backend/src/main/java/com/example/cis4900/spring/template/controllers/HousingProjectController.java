@@ -86,6 +86,13 @@ public class HousingProjectController {
         return results;
     }
 
+    @GetMapping("/completions/{cma}")
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma)
+    {
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma);
+        return results;
+    }
+
 
 
 }
