@@ -1,16 +1,24 @@
 package com.example.cis4900.spring.template.trends;
 
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
+import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.dao.HousingProjectDao;
+import com.example.cis4900.spring.template.trends.dao.HousingStartsAndCompletionsDao;
+
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 
 @Service
 public class HousingProjectServiceImpl implements HousingProjectService {
 
    @Autowired
    private HousingProjectDao housingDao;
+
+   @Autowired
+   private HousingStartsAndCompletionsDao startsCompletionsDao;
 
    @Override
    public String addHousingData(HousingProjectModel newData)
@@ -73,9 +81,12 @@ public class HousingProjectServiceImpl implements HousingProjectService {
         return housingDao.count();
    }
 
-//    @Override
-//    public Long getTotalStarts() {
-//     // return startsData.
-//    }
+   /* User Story 3 Implementations*/
+
+   @Override 
+   public List<HousingStartsAndCompletionsModel> getHousingStarts(String cma)
+   {
+        return startsCompletionsDao.getHousingStartsByCma(cma);
+   }
 
 }

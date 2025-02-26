@@ -1,19 +1,24 @@
 package com.example.cis4900.spring.template.controllers;
 
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
+import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
 
 
 
 @RestController
-@RequestMapping("/api/housing")
+@RequestMapping("/api/housings")
 public class HousingProjectController {
 
+    @Autowired
     private HousingProjectService service;
+
 
     @Autowired
     HousingProjectController(HousingProjectService service)
@@ -71,6 +76,16 @@ public class HousingProjectController {
         Long total = service.getTotalHousingProjects();
         return ResponseEntity.ok(total);
     }
+
+
+    /* User Story 3 endpoints */
+    @GetMapping("/starts/{cma}")
+    public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma) 
+    {
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma);
+        return results;
+    }
+
 
 
 }

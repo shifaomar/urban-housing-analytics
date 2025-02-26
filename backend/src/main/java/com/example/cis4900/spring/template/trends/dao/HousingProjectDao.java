@@ -9,7 +9,5 @@ import java.util.List;
 public interface HousingProjectDao extends JpaRepository<HousingProjectModel, Integer> {
 
     List<HousingProjectModel> findByUnitsCompleted(Integer unitsCompleted);
-    
-
 }
 

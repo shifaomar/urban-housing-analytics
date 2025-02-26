@@ -1,5 +1,9 @@
 package com.example.cis4900.spring.template.trends;
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
+import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
+
+import java.util.List;
+
 
 
 public interface HousingProjectService {
@@ -11,4 +15,8 @@ public interface HousingProjectService {
     // public Long getTotalStarts();
 
     public Long getTotalHousingProjects();
+
+    /* User Story 3 Services */
+    List<HousingStartsAndCompletionsModel> getHousingStarts(String cma);
+
 }
