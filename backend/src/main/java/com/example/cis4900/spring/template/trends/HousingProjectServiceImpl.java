@@ -97,8 +97,14 @@ public class HousingProjectServiceImpl implements HousingProjectService {
 
    @Override
    public List<HousingStartsAndCompletionsModel> getHousingStartsDwellingType(String cma, String dwellingType)
-   {
-        return startsCompletionsDao.getHousingStartsByCmaAndDwellingType(cma, dwellingType);
-   }
+    {
+       return startsCompletionsDao.getHousingStartsByCmaAndDwellingType(cma, dwellingType);
+    }
+    
+    @Override
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsDwellingType(String cma, String dwellingType)
+    {
+        return startsCompletionsDao.getHousingCompletionsByCmaAndDwellingType(cma, dwellingType);
+    }
 
 }

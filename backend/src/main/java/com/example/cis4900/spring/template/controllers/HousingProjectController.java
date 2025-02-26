@@ -100,5 +100,14 @@ public class HousingProjectController {
         return results;
     }
 
+    @GetMapping("/Completions/{cma}/{dwellingType}")
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
+    {
+        List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
+        return results;
+    }
+
+
+
 
 }
