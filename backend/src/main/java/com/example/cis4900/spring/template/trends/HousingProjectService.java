@@ -19,5 +19,6 @@ public interface HousingProjectService {
     /* User Story 3 Services */
     List<HousingStartsAndCompletionsModel> getHousingStarts(String cma);
     List<HousingStartsAndCompletionsModel> getHousingCompletions(String cma);
+    List<HousingStartsAndCompletionsModel> getHousingStartsDwellingType(String cma, String dwellingType);
 
 }

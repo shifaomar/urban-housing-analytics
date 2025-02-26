@@ -13,6 +13,8 @@ public interface HousingStartsAndCompletionsDao extends JpaRepository<HousingSta
     /* User Story 3 DAO's */
     List<HousingStartsAndCompletionsModel> getHousingStartsByCma(String cma);
     List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(String cma);
+    List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(String cma, String dwellingType);
+
 
     
 
