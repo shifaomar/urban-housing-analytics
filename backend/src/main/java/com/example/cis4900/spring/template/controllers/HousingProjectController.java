@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -77,19 +79,28 @@ public class HousingProjectController {
         return ResponseEntity.ok(total);
     }
 
+    /* User Story 2 endpoints */
+
+    @GetMapping("/comparison")
+    public Object getHousingComparison(@RequestParam(name = "cities") String cities, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before )
+    {
+        List<String> cityList = Arrays.asList(cities.split(","));
+        return service.getHousingComparison(cityList, after, before);
+    }
+
 
     /* User Story 3 endpoints */
     @GetMapping("/starts/{cma}")
-    public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma) 
+    public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma,@RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before) 
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma);
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma, after, before);
         return results;
     }
 
     @GetMapping("/completions/{cma}")
-    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma)
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before)
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma);
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma, after, before);
         return results;
     }
 
@@ -106,14 +117,4 @@ public class HousingProjectController {
         List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
         return results;
     }
-
-    // @GetMapping("/starts/{cma}")
-    // public String testEndpoint(@PathVariable String cma) {
-    //     return "Hello from " + cma;
-    // }
-
-
-
-
-
 }
