@@ -93,19 +93,25 @@ public class HousingProjectController {
         return results;
     }
 
-    @GetMapping("/starts/{cma}/{dwellingType}")
+    @GetMapping("/starts/{cma}/{dwellingType}") // need to modify due to dwelling type
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
         List<HousingStartsAndCompletionsModel> results = service.getHousingStartsDwellingType(cma, dwellingType);
         return results;
     }
 
-    @GetMapping("/Completions/{cma}/{dwellingType}")
+    @GetMapping("/completions/{cma}/{dwellingType}") // need to modify due to dwelling type
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
         List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
         return results;
     }
+
+    // @GetMapping("/starts/{cma}")
+    // public String testEndpoint(@PathVariable String cma) {
+    //     return "Hello from " + cma;
+    // }
+
 
 
 
