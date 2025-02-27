@@ -4,6 +4,17 @@ import pymysql
 from datetime import datetime, timedelta
 
 class HousingDataIngester:
+
+    @staticmethod
+    def safe_int(value):
+        try:
+            if value is None or value == "":
+                return 0
+            return int(value)
+        except ValueError:
+            return 0
+        
+
     def __init__(self):
         self.api_key = os.getenv("API_KEY", "qPLs3AEYG23ZEQFGHiI2hwtFAHTF226dF8RZb25mkS2HPjKirSgpYg")
         self.db_config = {
@@ -75,16 +86,17 @@ class HousingDataIngester:
                 record.get("Year"),
                 record.get("Month"),
                 record.get("CMA", "Unknown"),
-                record.get("Singles_starts", 0),
-                record.get("Semis_starts", 0),
-                record.get("Row_starts", 0),
-                record.get("Apt_other_starts", 0),
-                record.get("Total_starts", 0),
-                record.get("Singles_complete", 0),
-                record.get("Semis_complete", 0),
-                record.get("Row_complete", 0),
-                record.get("Apt_other_complete", 0),
-                record.get("Total_complete", 0)
+                self.safe_int(record.get("Singles_starts", 0)),
+                self.safe_int(record.get("Semis_starts", 0)),
+                self.safe_int(record.get("Row_starts", 0)),
+                self.safe_int(record.get("Apt_other_starts", 0)),
+                self.safe_int(record.get("Total_starts", 0)),
+                self.safe_int(record.get("Singles_complete", 0)),
+                self.safe_int(record.get("Semis_complete", 0)),
+                self.safe_int(record.get("Row_complete", 0)),
+                self.safe_int(record.get("Apt_other_complete", 0)),
+                self.safe_int(record.get("Total_complete", 0))
+
             ))
         return transformed
 
@@ -255,6 +267,8 @@ class HousingDataIngester:
         # Update the ingestion timestamp after all processing is complete.
         self.update_ingestion_date()
         print("All housing data ingestion done.")
+
+    
 
 if __name__ == "__main__":
     ingester = HousingDataIngester()
