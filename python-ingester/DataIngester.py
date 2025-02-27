@@ -13,10 +13,15 @@ class HousingDataIngester:
             "password": os.getenv("DB_PASSWORD", "pwd"),
             "database": os.getenv("DB_DATABASE", "template_db")
         }
-        # API endpoints for each dataset
+        # API endpoints for housing and apartment data (already in use)
         self.api_url_housing = "https://cis-data-service.socs.uoguelph.ca/data/housing_starts_completions"
         self.api_url_apartment_starts = "https://cis-data-service.socs.uoguelph.ca/data/apartment_starts"
         self.api_url_apartment_completions = "https://cis-data-service.socs.uoguelph.ca/data/apartment_completions"
+        # New API endpoints for additional datasets
+        self.api_url_employment = "https://cis-data-service.socs.uoguelph.ca/data/employment_data"
+        self.api_url_housing_projects = "https://cis-data-service.socs.uoguelph.ca/data/HousingProjects"
+        self.api_url_demographics = "https://cis-data-service.socs.uoguelph.ca/data/Demographics"
+        self.api_url_housing_demand = "https://cis-data-service.socs.uoguelph.ca/data/HousingDemand"
         self.date_stamp_file = "dateStamp.txt"
 
     def get_last_ingestion_date(self):
@@ -59,6 +64,8 @@ class HousingDataIngester:
         else:
             print(f"Error fetching data from {url}: {response.status_code}")
             return []
+
+    # ------------------ Existing Transformation Functions ------------------
 
     def transform_housing_data(self, data):
         """
@@ -149,15 +156,126 @@ class HousingDataIngester:
             ))
         return transformed
 
+    # ------------------ New Transformation Functions ------------------
+
+    def transform_employment_data(self, data):
+        """
+        Transforms the raw employment (labour market) data into tuples for insertion
+        into the employment_data table.
+        Expected fields (in order):
+          rec_num, survyear, survmnth, lfsstat, prov, cma, age_12, age_6, sex,
+          marstat, educ, mjh, everwork, ftptlast, cowmain, immig, NAICS_21,
+          NOC_10, HRLYEARN, UNIONN, PERMTEMP, FIRMSIZE, DURUNEMP, FLOWUNEM,
+          SCHOOLN, EFAMTYPE, FINALWT.
+        """
+        transformed = []
+        for record in data:
+            transformed.append((
+                record.get("rec_num"),
+                record.get("survyear"),
+                record.get("survmnth"),  # Note: ensure the key matches your API output
+                record.get("lfsstat"),
+                record.get("prov"),
+                record.get("cma"),
+                record.get("age_12"),
+                record.get("age_6"),
+                record.get("sex"),
+                record.get("marstat"),
+                record.get("educ"),
+                record.get("mjh"),
+                record.get("everwork"),
+                record.get("ftptlast"),
+                record.get("cowmain"),
+                record.get("immig"),
+                record.get("NAICS_21"),
+                record.get("NOC_10"),
+                record.get("HRLYEARN"),
+                record.get("UNION"),  # API key might be "UNION"; map to UNIONN column
+                record.get("PERMTEMP"),
+                record.get("FIRMSIZE"),
+                record.get("DURUNEMP"),
+                record.get("FLOWUNEM"),
+                record.get("SCHOOLN"),
+                record.get("EFAMTYPE"),
+                record.get("FINALWT")
+            ))
+        return transformed
+
+    def transform_housing_projects_data(self, data):
+        """
+        Transforms the raw housing projects data into tuples for insertion
+        into the HousingProjects table.
+        Expected fields:
+          project_id, city, project_type, start_date, completion_date, units_completed.
+        """
+        transformed = []
+        for record in data:
+            transformed.append((
+                record.get("project_id"),
+                record.get("city"),
+                record.get("project_type"),
+                record.get("start_date"),
+                record.get("completion_date"),
+                record.get("units_completed")
+            ))
+        return transformed
+
+    def transform_demographics_data(self, data):
+        """
+        Transforms the raw demographics data into tuples for insertion
+        into the Demographics table.
+        Expected fields:
+          city, population, family_size_average, single_income_percentage, unemployment_rate.
+        """
+        transformed = []
+        for record in data:
+            transformed.append((
+                record.get("city"),
+                record.get("population"),
+                record.get("family_size_average"),
+                record.get("single_income_percentage"),
+                record.get("unemployment_rate")
+            ))
+        return transformed
+
+    def transform_housing_demand_data(self, data):
+        """
+        Transforms the raw housing demand data into tuples for insertion
+        into the HousingDemand table.
+        Expected fields:
+          city, housing_demand_score, demand_type.
+        """
+        transformed = []
+        for record in data:
+            transformed.append((
+                record.get("city"),
+                record.get("housing_demand_score"),
+                record.get("demand_type")
+            ))
+        return transformed
+
+    # ------------------ Helper Functions for Record Existence ------------------
+
     def record_exists(self, conn, table, year, month, cma):
         """
-        Checks if a record with the given primary key (Year, Month, CMA)
+        Checks if a record with the given composite primary key (Year, Month, CMA)
         exists in the specified table.
         """
         query = f"SELECT 1 FROM {table} WHERE Year = %s AND Month = %s AND CMA = %s"
         with conn.cursor() as cursor:
             cursor.execute(query, (year, month, cma))
             return cursor.fetchone() is not None
+
+    def record_exists_single(self, conn, table, key_name, key_value):
+        """
+        Checks if a record with a single-column primary key exists in the specified table.
+        """
+        query = f"SELECT 1 FROM {table} WHERE {key_name} = %s"
+        with conn.cursor() as cursor:
+            cursor.execute(query, (key_value,))
+            return cursor.fetchone() is not None
+
+    # ------------------ Existing Insertion Functions ------------------
 
     def insert_housing_data(self, data):
         """Inserts transformed housing starts & completions data into the table."""
@@ -227,6 +345,96 @@ class HousingDataIngester:
             if conn:
                 conn.close()
 
+    # ------------------ New Insertion Functions ------------------
+
+    def insert_employment_data(self, data):
+        """Inserts transformed employment data into the employment_data table."""
+        insert_query = """
+            INSERT INTO employment_data 
+            (rec_num, survyear, survmnth, lfsstat, prov, cma, age_12, age_6, sex, marstat, educ, mjh, everwork, 
+             ftptlast, cowmain, immig, NAICS_21, NOC_10, HRLYEARN, UNIONN, PERMTEMP, FIRMSIZE, DURUNEMP, 
+             FLOWUNEM, SCHOOLN, EFAMTYPE, FINALWT)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        try:
+            conn = pymysql.connect(**self.db_config)
+            with conn.cursor() as cursor:
+                for record in data:
+                    rec_num = record[0]
+                    if not self.record_exists_single(conn, "employment_data", "rec_num", rec_num):
+                        cursor.execute(insert_query, record)
+            conn.commit()
+        except Exception as e:
+            print(f"Employment data DB error: {e}")
+        finally:
+            if conn:
+                conn.close()
+
+    def insert_housing_projects(self, data):
+        """Inserts transformed housing projects data into the HousingProjects table."""
+        insert_query = """
+            INSERT INTO HousingProjects 
+            (project_id, city, project_type, start_date, completion_date, units_completed)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        try:
+            conn = pymysql.connect(**self.db_config)
+            with conn.cursor() as cursor:
+                for record in data:
+                    project_id = record[0]
+                    if not self.record_exists_single(conn, "HousingProjects", "project_id", project_id):
+                        cursor.execute(insert_query, record)
+            conn.commit()
+        except Exception as e:
+            print(f"Housing projects DB error: {e}")
+        finally:
+            if conn:
+                conn.close()
+
+    def insert_demographics(self, data):
+        """Inserts transformed demographics data into the Demographics table."""
+        insert_query = """
+            INSERT INTO Demographics 
+            (city, population, family_size_average, single_income_percentage, unemployment_rate)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+        try:
+            conn = pymysql.connect(**self.db_config)
+            with conn.cursor() as cursor:
+                for record in data:
+                    city = record[0]
+                    if not self.record_exists_single(conn, "Demographics", "city", city):
+                        cursor.execute(insert_query, record)
+            conn.commit()
+        except Exception as e:
+            print(f"Demographics DB error: {e}")
+        finally:
+            if conn:
+                conn.close()
+
+    def insert_housing_demand(self, data):
+        """Inserts transformed housing demand data into the HousingDemand table."""
+        insert_query = """
+            INSERT INTO HousingDemand 
+            (city, housing_demand_score, demand_type)
+            VALUES (%s, %s, %s)
+        """
+        try:
+            conn = pymysql.connect(**self.db_config)
+            with conn.cursor() as cursor:
+                for record in data:
+                    city = record[0]
+                    if not self.record_exists_single(conn, "HousingDemand", "city", city):
+                        cursor.execute(insert_query, record)
+            conn.commit()
+        except Exception as e:
+            print(f"Housing demand DB error: {e}")
+        finally:
+            if conn:
+                conn.close()
+
+    # ------------------ Run Method ------------------
+
     def run(self):
         # Fetch, transform, and insert housing starts & completions data
         housing_raw = self.fetch_data(self.api_url_housing)
@@ -251,6 +459,38 @@ class HousingDataIngester:
             self.insert_apartment_completions(apt_compl_data)
         else:
             print("No new apartment completions data.")
+
+        # Fetch, transform, and insert employment (labour market) data
+        employment_raw = self.fetch_data(self.api_url_employment)
+        if employment_raw:
+            employment_data = self.transform_employment_data(employment_raw)
+            self.insert_employment_data(employment_data)
+        else:
+            print("No new employment data.")
+
+        # Fetch, transform, and insert housing projects data
+        projects_raw = self.fetch_data(self.api_url_housing_projects)
+        if projects_raw:
+            projects_data = self.transform_housing_projects_data(projects_raw)
+            self.insert_housing_projects(projects_data)
+        else:
+            print("No new housing projects data.")
+
+        # Fetch, transform, and insert demographics data
+        demographics_raw = self.fetch_data(self.api_url_demographics)
+        if demographics_raw:
+            demographics_data = self.transform_demographics_data(demographics_raw)
+            self.insert_demographics(demographics_data)
+        else:
+            print("No new demographics data.")
+
+        # Fetch, transform, and insert housing demand data
+        demand_raw = self.fetch_data(self.api_url_housing_demand)
+        if demand_raw:
+            demand_data = self.transform_housing_demand_data(demand_raw)
+            self.insert_housing_demand(demand_data)
+        else:
+            print("No new housing demand data.")
 
         # Update the ingestion timestamp after all processing is complete.
         self.update_ingestion_date()
