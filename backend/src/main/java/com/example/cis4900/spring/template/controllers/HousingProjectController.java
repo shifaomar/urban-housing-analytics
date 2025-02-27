@@ -81,6 +81,7 @@ public class HousingProjectController {
 
     /* User Story 2 endpoints */
 
+    // curl -v "http://localhost:3000/api/housings/comparison?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
     @GetMapping("/comparison")
     public Object getHousingComparison(@RequestParam(name = "cities") String cities, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before )
     {
@@ -90,6 +91,9 @@ public class HousingProjectController {
 
 
     /* User Story 3 endpoints */
+
+    // curl -v "http://localhost:3000/api/housings/starts/Toronto?after=2024-01&before=2024-12"
+    // or curl -v "http://localhost:3000/api/housings/starts/Toronto"
     @GetMapping("/starts/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma,@RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before) 
     {
@@ -97,6 +101,8 @@ public class HousingProjectController {
         return results;
     }
 
+    // curl -v "http://localhost:3000/api/housings/completions/Toronto?after=2024-01&before=2024-12"
+    // or curl -v "http://localhost:3000/api/housings/completions/Toronto"
     @GetMapping("/completions/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before)
     {
@@ -104,6 +110,7 @@ public class HousingProjectController {
         return results;
     }
 
+    // curl -v "http://localhost:3000/api/housings/starts/Toronto/singles"
     @GetMapping("/starts/{cma}/{dwellingType}") // need to modify due to dwelling type
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
@@ -111,6 +118,7 @@ public class HousingProjectController {
         return results;
     }
 
+    // curl -v "http://localhost:3000/api/housings/completions/Toronto/singles"
     @GetMapping("/completions/{cma}/{dwellingType}") // need to modify due to dwelling type
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
