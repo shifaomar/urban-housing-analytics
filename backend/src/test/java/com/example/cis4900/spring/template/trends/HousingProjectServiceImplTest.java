@@ -31,19 +31,15 @@ public class HousingProjectServiceImplTest {
 
     @Test
     public void testGetTotalHousingProjects() {
-        // Given
         when(housingDao.count()).thenReturn(10L);
 
-        // When
         Long total = housingService.getTotalHousingProjects();
 
-        // Then
         assertEquals(10L, total);
     }
 
     @Test
     public void testGetHousingStarts_FilterByDateRange() {
-        // Given
         String cma = "Toronto";
         String after = "2024-01";
         String before = "2024-12";
@@ -56,17 +52,14 @@ public class HousingProjectServiceImplTest {
         when(startsCompletionsDao.getHousingStartsByCma(cma))
                 .thenReturn(Arrays.asList(record1, record2));
 
-        // When
         List<HousingStartsAndCompletionsModel> results = housingService.getHousingStarts(cma, after, before);
 
-        // Then: only record1 should be included
         assertEquals(1, results.size());
         assertEquals(10, results.get(0).getSinglesStarts());
     }
 
     @Test
     public void testGetHousingCompletions_FilterByDateRange() {
-        // Given
         String cma = "Toronto";
         String after = "2024-01";
         String before = "2024-12";
@@ -79,17 +72,14 @@ public class HousingProjectServiceImplTest {
         when(startsCompletionsDao.getHousingCompletionsByCma(cma))
                 .thenReturn(Arrays.asList(record1, record2));
 
-        // When
         List<HousingStartsAndCompletionsModel> results = housingService.getHousingCompletions(cma, after, before);
 
-        // Then: only record1 should be included
         assertEquals(1, results.size());
         assertEquals(10, results.get(0).getSinglesStarts());
     }
 
     @Test
     public void testGetHousingComparison() {
-        // Given
         String city = "Toronto";
         String after = "2024-01";
         String before = "2024-12";
@@ -104,11 +94,9 @@ public class HousingProjectServiceImplTest {
         when(startsCompletionsDao.getHousingCompletionsByCma(city))
                 .thenReturn(Collections.singletonList(completionsRecord));
 
-        // When
         Map<String, Map<String, List<Map<String, Object>>>> comparison = housingService
                 .getHousingComparison(Collections.singletonList(city), after, before);
 
-        // Then: the map should contain our data
         Map<String, List<Map<String, Object>>> cityData = comparison.get(city);
         List<Map<String, Object>> starts = cityData.get("starts");
         List<Map<String, Object>> completions = cityData.get("completions");
@@ -116,5 +104,48 @@ public class HousingProjectServiceImplTest {
         assertEquals(1, starts.size());
         assertEquals(1, completions.size());
         assertEquals(2024, starts.get(0).get("year"));
+    }
+
+
+    @Test
+    public void testGetHousingStartsDwellingType() {
+        String cma = "Toronto";
+        String dwellingType = "singles";
+
+        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
+        record.setYear(2024);
+        record.setMonth(4);
+        record.setCma(cma);
+        record.setSinglesStarts(123); 
+
+        when(startsCompletionsDao.getHousingStartsByCmaAndDwellingType(cma, dwellingType))
+              .thenReturn(Collections.singletonList(record));
+
+        // When
+        List<HousingStartsAndCompletionsModel> result = housingService.getHousingStartsDwellingType(cma, dwellingType);
+
+        // Then
+        assertEquals(1, result.size());
+        assertEquals(123, result.get(0).getSinglesStarts());
+    }
+
+    @Test
+    public void testGetHousingCompletionsDwellingType() {
+        String cma = "Toronto";
+        String dwellingType = "singles";
+
+        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
+        record.setYear(2024);
+        record.setMonth(5);
+        record.setCma(cma);
+        record.setSinglesComplete(234); 
+
+        when(startsCompletionsDao.getHousingCompletionsByCmaAndDwellingType(cma, dwellingType))
+              .thenReturn(Collections.singletonList(record));
+
+        List<HousingStartsAndCompletionsModel> result = housingService.getHousingCompletionsDwellingType(cma, dwellingType);
+
+        assertEquals(1, result.size());
+        assertEquals(234, result.get(0).getSinglesComplete());
     }
 }

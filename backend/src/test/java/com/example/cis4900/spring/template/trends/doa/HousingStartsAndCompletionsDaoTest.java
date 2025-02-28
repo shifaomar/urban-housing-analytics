@@ -53,4 +53,39 @@ public class HousingStartsAndCompletionsDaoTest {
         assertThat(results).isNotEmpty();
         assertThat(results.get(0).getCma()).isEqualTo("Toronto");
     }
+
+
+    @Test
+    public void testGetHousingStartsByCmaAndDwellingType() {
+        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
+        record.setYear(2024);
+        record.setMonth(2);
+        record.setCma("Toronto");
+        record.setSinglesStarts(100); 
+        dao.save(record);
+
+        List<HousingStartsAndCompletionsModel> results = dao.getHousingStartsByCmaAndDwellingType("Toronto", "singles");
+
+        assertThat(results).isNotEmpty();
+        assertThat(results.get(0).getSinglesStarts()).isEqualTo(100);
+    }
+
+    @Test
+    public void testGetHousingCompletionsByCmaAndDwellingType() {
+
+        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
+        record.setYear(2024);
+        record.setMonth(3);
+        record.setCma("Toronto");
+        record.setSinglesComplete(80);  
+
+        dao.save(record);
+
+        List<HousingStartsAndCompletionsModel> results = dao.getHousingCompletionsByCmaAndDwellingType("Toronto", "singles");
+
+        assertThat(results).isNotEmpty();
+        assertThat(results.get(0).getSinglesComplete()).isEqualTo(80);
+    }
+
+
 }

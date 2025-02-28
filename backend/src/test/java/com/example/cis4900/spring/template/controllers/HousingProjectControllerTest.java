@@ -112,5 +112,53 @@ public class HousingProjectControllerTest {
         assertEquals(expectedList, result);
         verify(service).getHousingCompletions(cma, after, before);
     }
+
+    @Test
+    public void testGetHousingStartsByCmaAndDwellingType() {
+        String cma = "Toronto";
+        String dwellingType = "singles";
+
+        List<HousingStartsAndCompletionsModel> expectedList = new ArrayList<>();
+
+        HousingStartsAndCompletionsModel testModel = new HousingStartsAndCompletionsModel();
+        testModel.setYear(2024);
+        testModel.setMonth(9);
+        testModel.setCma(cma);
+        testModel.setSinglesStarts(100);
+
+        expectedList.add(testModel);
+
+        when(service.getHousingStartsDwellingType(cma, dwellingType))
+                .thenReturn(expectedList);
+
+        List<HousingStartsAndCompletionsModel> result = controller.getHousingStartsByCmaAndDwellingType(cma, dwellingType);
+
+        assertEquals(expectedList, result);
+        verify(service).getHousingStartsDwellingType(cma, dwellingType);
+    }
+
+    @Test
+    public void testGetHousingCompletionsByCmaAndDwellingType() {
+        String cma = "Toronto";
+        String dwellingType = "singles";
+
+        List<HousingStartsAndCompletionsModel> expectedList = new ArrayList<>();
+
+        HousingStartsAndCompletionsModel testModel = new HousingStartsAndCompletionsModel();
+        testModel.setYear(2024);
+        testModel.setMonth(9);
+        testModel.setCma(cma);
+        testModel.setSinglesComplete(80);
+
+        expectedList.add(testModel);
+
+        when(service.getHousingCompletionsDwellingType(cma, dwellingType))
+                .thenReturn(expectedList);
+
+        List<HousingStartsAndCompletionsModel> result = controller.getHousingCompletionsByCmaAndDwellingType(cma, dwellingType);
+
+        assertEquals(expectedList, result);
+        verify(service).getHousingCompletionsDwellingType(cma, dwellingType);
+    }
     
 }
