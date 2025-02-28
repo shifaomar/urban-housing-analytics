@@ -39,6 +39,4 @@ public class HousingStartsAndCompletionsId implements Serializable{
     {
         return Objects.hash(year, month, cma);
     }
-
-
 }   

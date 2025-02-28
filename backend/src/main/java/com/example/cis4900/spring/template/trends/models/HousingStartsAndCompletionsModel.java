@@ -12,10 +12,11 @@ public class HousingStartsAndCompletionsModel {
     private int year;
     
     @Id
-    @Column(name = "\"month\"")
+    @Column(name = "\"Month\"")
     private int month;
 
     @Id
+    @Column(name = "CMA")
     private String cma;
 
     @Column(name = "Singles_starts")

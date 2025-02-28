@@ -6,18 +6,18 @@ import static org.mockito.Mockito.when;
 import com.example.cis4900.spring.template.trends.dao.HousingProjectDao;
 import com.example.cis4900.spring.template.trends.dao.HousingStartsAndCompletionsDao;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class HousingProjectServiceImplTest {
 
     @Autowired
@@ -32,9 +32,7 @@ public class HousingProjectServiceImplTest {
     @Test
     public void testGetTotalHousingProjects() {
         when(housingDao.count()).thenReturn(10L);
-
         Long total = housingService.getTotalHousingProjects();
-
         assertEquals(10L, total);
     }
 
@@ -44,6 +42,7 @@ public class HousingProjectServiceImplTest {
         String after = "2024-01";
         String before = "2024-12";
 
+        // Note: The constructor now expects (year, Month_value, cma, …)
         HousingStartsAndCompletionsModel record1 = new HousingStartsAndCompletionsModel(2024, 2, cma,
                 10, null, null, null, null, null, null, null, null, null);
         HousingStartsAndCompletionsModel record2 = new HousingStartsAndCompletionsModel(2023, 12, cma,
@@ -106,7 +105,6 @@ public class HousingProjectServiceImplTest {
         assertEquals(2024, starts.get(0).get("year"));
     }
 
-
     @Test
     public void testGetHousingStartsDwellingType() {
         String cma = "Toronto";
@@ -116,15 +114,13 @@ public class HousingProjectServiceImplTest {
         record.setYear(2024);
         record.setMonth(4);
         record.setCma(cma);
-        record.setSinglesStarts(123); 
+        record.setSinglesStarts(123);
 
         when(startsCompletionsDao.getHousingStartsByCmaAndDwellingType(cma, dwellingType))
               .thenReturn(Collections.singletonList(record));
 
-        // When
         List<HousingStartsAndCompletionsModel> result = housingService.getHousingStartsDwellingType(cma, dwellingType);
 
-        // Then
         assertEquals(1, result.size());
         assertEquals(123, result.get(0).getSinglesStarts());
     }
@@ -138,7 +134,7 @@ public class HousingProjectServiceImplTest {
         record.setYear(2024);
         record.setMonth(5);
         record.setCma(cma);
-        record.setSinglesComplete(234); 
+        record.setSinglesComplete(234);
 
         when(startsCompletionsDao.getHousingCompletionsByCmaAndDwellingType(cma, dwellingType))
               .thenReturn(Collections.singletonList(record));
