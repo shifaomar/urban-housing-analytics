@@ -4,6 +4,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.cis4900.spring.template.trends.HousingProjectService;
+import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,9 +56,61 @@ public class HousingProjectControllerTest {
         verify(service).getHousingComparison(cityList, after, before);
     }
 
-    @Test
-    public void getHousingStartsByCma() {
+    @Test 
+    public void testGetHousingStartsByCma() {
+
+        String cma = "Toronto";
+        String after = "2024-01";
+        String before = "2024-12";
+
+        List<HousingStartsAndCompletionsModel> expectedList = new ArrayList<>();
+
+        HousingStartsAndCompletionsModel testModel = new HousingStartsAndCompletionsModel();
+        testModel.setYear(2024);
+        testModel.setMonth(10);
+        testModel.setCma("Toronto");
+        testModel.setSinglesStarts(533);
+        testModel.setSemisStarts(42);
+        testModel.setRowStarts(305);
+        testModel.setAptOtherStarts(0);
+        testModel.setTotalStarts(2489);
+
+        expectedList.add(testModel);
         
+        when(service.getHousingStarts(cma, after, before)).thenReturn(expectedList);
+        
+        List<HousingStartsAndCompletionsModel> result = controller.getHousingStartsByCma(cma, after, before);
+        
+        assertEquals(expectedList, result);
+        verify(service).getHousingStarts(cma, after, before);
+    }
+
+    @Test 
+    public void testGetHousingCompletionsByCma() {
+        String cma = "Toronto";
+        String after = "2024-01";
+        String before = "2024-12";
+
+        List<HousingStartsAndCompletionsModel> expectedList = new ArrayList<>();
+
+        HousingStartsAndCompletionsModel testModel = new HousingStartsAndCompletionsModel();
+        testModel.setYear(2024);
+        testModel.setMonth(11);
+        testModel.setCma("Toronto");
+        testModel.setSinglesComplete(359);
+        testModel.setSemisComplete(40);
+        testModel.setRowComplete(488);
+        testModel.setAptOtherComplete(1477);
+        testModel.setTotalComplete(2364);
+
+        expectedList.add(testModel);
+        
+        when(service.getHousingCompletions(cma, after, before)).thenReturn(expectedList);
+        
+        List<HousingStartsAndCompletionsModel> result = controller.getHousingCompletionsByCma(cma, after, before);
+        
+        assertEquals(expectedList, result);
+        verify(service).getHousingCompletions(cma, after, before);
     }
     
 }
