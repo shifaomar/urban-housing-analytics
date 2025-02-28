@@ -8,9 +8,11 @@ import jakarta.persistence.*;
 public class HousingStartsAndCompletionsModel {
     
     @Id
+    @Column(name = "\"year\"")
     private int year;
     
     @Id
+    @Column(name = "\"month\"")
     private int month;
 
     @Id
