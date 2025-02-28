@@ -4,6 +4,9 @@ FROM python:3.11-slim
 # Set the working directory in the container
 WORKDIR /usr/app/
 
+# Install necessary system dependencies
+RUN apt-get update && apt-get install -y cron
+
 # Copy the requirements file into the container
 COPY requirements.txt .
 
@@ -14,5 +17,16 @@ RUN pip install -r requirements.txt
 # You may need to copy more than one file to get your entire OO program
 COPY DataIngester.py .
 
-# command to run the script once and keep the container running
-CMD ["sh", "-c", "sleep 20 && python DataIngester.py && tail -f /dev/null"]
+# These next lines set up a cron job to
+# run the script every 24 hours.
+COPY ingester-cron /etc/cron.d/ingester-cron
+
+# Give execution rights on the cron job
+RUN chmod 0644 /etc/cron.d/ingester-cron
+
+# Apply cron job
+RUN crontab /etc/cron.d/ingester-cron
+
+# command to make cron run the script 
+# CMD ["sh", "-c", "cron -f & tail -f /var/log/cron.log"]
+CMD ["cron", "-f"]
