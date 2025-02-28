@@ -12,7 +12,7 @@ import java.util.List;
 public interface HousingStartsAndCompletionsDao extends JpaRepository<HousingStartsAndCompletionsModel, Object> {
 
 
-    /* User Story 3 DAO's */
+    /* User Story 2 DAO's */
     List<HousingStartsAndCompletionsModel> getHousingStartsByCma(String cma);
     List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(String cma);
 

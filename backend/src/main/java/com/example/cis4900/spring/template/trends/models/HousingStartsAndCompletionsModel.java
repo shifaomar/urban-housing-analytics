@@ -8,9 +8,11 @@ import jakarta.persistence.*;
 public class HousingStartsAndCompletionsModel {
     
     @Id
+    @Column(name = "\"year\"")
     private int year;
     
     @Id
+    @Column(name = "\"month\"")
     private int month;
 
     @Id
@@ -55,6 +57,15 @@ public class HousingStartsAndCompletionsModel {
         this.month = month;
         this.cma = cma;
         this.singlesStarts = singlesStarts;
+        this.semisStarts = semisStarts;
+        this.rowStarts = rowStarts;
+        this.aptOtherStarts = aptOtherStarts;
+        this.totalStarts = totalStarts;
+        this.singlesComplete = singlesComplete;
+        this.semisComplete = semisComplete;
+        this.rowComplete = rowComplete;
+        this.aptOtherComplete = aptOtherComplete;
+        this.totalComplete = totalComplete;
     }
 
     public int getYear() {

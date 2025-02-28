@@ -89,9 +89,6 @@ public class HousingProjectController {
         return service.getHousingComparison(cityList, after, before);
     }
 
-
-    /* User Story 3 endpoints */
-
     // curl -v "http://localhost:3000/api/housings/starts/Toronto?after=2024-01&before=2024-12"
     // or curl -v "http://localhost:3000/api/housings/starts/Toronto"
     @GetMapping("/starts/{cma}")
@@ -110,8 +107,11 @@ public class HousingProjectController {
         return results;
     }
 
+
+    /* User Story 3 endpoints */
+
     // curl -v "http://localhost:3000/api/housings/starts/Toronto/singles"
-    @GetMapping("/starts/{cma}/{dwellingType}") // need to modify due to dwelling type
+    @GetMapping("/starts/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
         List<HousingStartsAndCompletionsModel> results = service.getHousingStartsDwellingType(cma, dwellingType);
@@ -119,7 +119,7 @@ public class HousingProjectController {
     }
 
     // curl -v "http://localhost:3000/api/housings/completions/Toronto/singles"
-    @GetMapping("/completions/{cma}/{dwellingType}") // need to modify due to dwelling type
+    @GetMapping("/completions/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
         List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
