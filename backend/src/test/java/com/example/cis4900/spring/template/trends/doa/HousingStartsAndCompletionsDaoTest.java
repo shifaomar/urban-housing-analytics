@@ -24,21 +24,32 @@ public class HousingStartsAndCompletionsDaoTest {
 
     @Test
     public void testGetHousingStartsByCma() {
-        // Arrange: Create a sample record
         HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
         record.setYear(2024);
         record.setMonth(1);
         record.setCma("Toronto");
         record.setSinglesStarts(500);
-        // ...initialize other fields as needed
 
-        // Save the record so that the table is created/populated
         dao.save(record);
 
-        // Act: Retrieve records for "Toronto"
         List<HousingStartsAndCompletionsModel> results = dao.getHousingStartsByCma("Toronto");
 
-        // Assert: Verify that at least one record is returned
+        assertThat(results).isNotEmpty();
+        assertThat(results.get(0).getCma()).isEqualTo("Toronto");
+    }
+
+    @Test
+    public void testGetHousingCompletionsByCma() {
+        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
+        record.setYear(2024);
+        record.setMonth(1);
+        record.setCma("Toronto");
+        record.setSinglesStarts(500);
+
+        dao.save(record);
+
+        List<HousingStartsAndCompletionsModel> results = dao.getHousingCompletionsByCma("Toronto");
+
         assertThat(results).isNotEmpty();
         assertThat(results.get(0).getCma()).isEqualTo("Toronto");
     }
