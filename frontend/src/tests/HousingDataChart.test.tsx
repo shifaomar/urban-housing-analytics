@@ -1,39 +1,56 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import HousingDataChart from "../components/HousingDataChart";
 import App from "../App";
 import React from "react";
+import axios from "axios";
+import { act } from "react-dom/test-utils";
 
-// Mock an API call inside HousingDataChart component
-jest.mock("axios", () => ({
-  get: jest.fn(() =>
-    Promise.resolve({
-      data: [{ city: "Toronto", starts: 200, completions: 150 }],
-    })
-  ),
-}));
-//Testing the housing data chart component
+// Mock API call inside HousingDataChart component
+jest.mock("axios");
+
 describe("HousingDataChart Component", () => {
-  it("renders the chart title", async () => {
-    //render the chart
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("renders the chart title", () => {
     render(<HousingDataChart />);
-    //test to see if the chart shows up and is on the page
-    expect(
-      screen.getByText("Housing Starts and Completions")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Housing Starts and Completions")).toBeInTheDocument();
+  });
+
+  it("renders dropdowns for selecting year and month", () => {
+    render(<HousingDataChart />);
+    expect(screen.getByLabelText("Year:")).toBeInTheDocument();
+    expect(screen.getByLabelText("Month:")).toBeInTheDocument();
+  });
+
+  it("fetches data and updates the chart when year and month change", async () => {
+    axios.get.mockResolvedValueOnce({
+      data: {
+        Toronto: { starts: [{ totalStarts: 200 }], completions: [{ totalComplete: 150 }] },
+        Hamilton: { starts: [{ totalStarts: 100 }], completions: [{ totalComplete: 80 }] }
+      }
+    });
+    
+    render(<HousingDataChart />);
+    
+    // Simulate selecting a different year/month
+    fireEvent.change(screen.getByLabelText("Year:"), { target: { value: "2023" } });
+    fireEvent.change(screen.getByLabelText("Month:"), { target: { value: "05" } });
+
+    await waitFor(() => expect(axios.get).toHaveBeenCalledTimes(1));
+    expect(axios.get).toHaveBeenCalledWith("/api/housings/comparison?cities=Toronto,Hamilton&after=2023-05&before=2023-05");
   });
 });
-//Testing the app/home page
+
 describe("App Component", () => {
-  //Rendering the app and testing if the project pitch title is there
   it("renders the project title", () => {
     render(<App />);
     expect(screen.getByText("Project Pitch")).toBeInTheDocument();
   });
-  //Testing the housing data chart to see if it shows up on app
+
   it("renders the housing data chart component", () => {
     render(<App />);
-    expect(
-      screen.getByText("Housing Starts and Completions")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Housing Starts and Completions")).toBeInTheDocument();
   });
 });
