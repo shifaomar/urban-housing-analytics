@@ -109,7 +109,7 @@ CREATE TABLE apartment_completions(
     PRIMARY KEY (Year, Month, CMA)
 );
 
-Table: Demographics
+-- Table: Demographics
 CREATE TABLE Demographics (
     city VARCHAR(50) PRIMARY KEY,  -- City name (Hamilton or Toronto)
     population INT,               -- Population of the city

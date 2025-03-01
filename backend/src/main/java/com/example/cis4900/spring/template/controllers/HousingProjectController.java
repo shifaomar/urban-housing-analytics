@@ -1,19 +1,26 @@
 package com.example.cis4900.spring.template.controllers;
 
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
+import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
+import java.util.List;
+
+
 
 
 @RestController
-@RequestMapping("/api/housing")
+@RequestMapping("/api/housings")
 public class HousingProjectController {
 
+    @Autowired
     private HousingProjectService service;
+
 
     @Autowired
     HousingProjectController(HousingProjectService service)
@@ -72,5 +79,50 @@ public class HousingProjectController {
         return ResponseEntity.ok(total);
     }
 
+    /* User Story 2 endpoints */
 
+    // curl -v "http://localhost:3000/api/housings/comparison?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
+    @GetMapping("/comparison")
+    public Object getHousingComparison(@RequestParam(name = "cities") String cities, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before )
+    {
+        List<String> cityList = Arrays.asList(cities.split(","));
+        return service.getHousingComparison(cityList, after, before);
+    }
+
+    // curl -v "http://localhost:3000/api/housings/starts/Toronto?after=2024-01&before=2024-12"
+    // or curl -v "http://localhost:3000/api/housings/starts/Toronto"
+    @GetMapping("/starts/{cma}")
+    public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma,@RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before) 
+    {
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma, after, before);
+        return results;
+    }
+
+    // curl -v "http://localhost:3000/api/housings/completions/Toronto?after=2024-01&before=2024-12"
+    // or curl -v "http://localhost:3000/api/housings/completions/Toronto"
+    @GetMapping("/completions/{cma}")
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before)
+    {
+        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma, after, before);
+        return results;
+    }
+
+
+    /* User Story 3 endpoints */
+
+    // curl -v "http://localhost:3000/api/housings/starts/Toronto/singles"
+    @GetMapping("/starts/{cma}/{dwellingType}") 
+    public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
+    {
+        List<HousingStartsAndCompletionsModel> results = service.getHousingStartsDwellingType(cma, dwellingType);
+        return results;
+    }
+
+    // curl -v "http://localhost:3000/api/housings/completions/Toronto/singles"
+    @GetMapping("/completions/{cma}/{dwellingType}") 
+    public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
+    {
+        List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
+        return results;
+    }
 }
