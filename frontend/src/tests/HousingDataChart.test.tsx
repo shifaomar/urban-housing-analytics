@@ -7,6 +7,7 @@ import { act } from "react-dom/test-utils";
 
 // Mock API call inside HousingDataChart component
 jest.mock("axios");
+const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe("HousingDataChart Component", () => {
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe("HousingDataChart Component", () => {
   });
 
   it("fetches data and updates the chart when year and month change", async () => {
-    axios.get.mockResolvedValueOnce({
+    mockedAxios.get.mockResolvedValueOnce({
       data: {
         Toronto: { starts: [{ totalStarts: 200 }], completions: [{ totalComplete: 150 }] },
         Hamilton: { starts: [{ totalStarts: 100 }], completions: [{ totalComplete: 80 }] }
