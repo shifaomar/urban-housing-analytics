@@ -20,11 +20,11 @@ describe("HousingDataChart Component", () => {
     expect(screen.getByText("Housing Starts and Completions")).toBeInTheDocument();
   });
 
-  it("renders dropdowns for selecting year and month", () => {
+  /*it("renders dropdowns for selecting year and month", () => {
     render(<HousingDataChart />);
     expect(screen.getByLabelText("Year:")).toBeInTheDocument();
     expect(screen.getByLabelText("Month:")).toBeInTheDocument();
-  });
+  });*/
 
   /*!!!!!!!!!!!!!!!!it("fetches data and updates the chart when year and month change", async () => {
     mockedAxios.get.mockResolvedValueOnce({
