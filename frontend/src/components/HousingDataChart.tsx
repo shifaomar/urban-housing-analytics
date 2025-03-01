@@ -11,9 +11,32 @@ import {
   CartesianGrid
 } from "recharts";
 
-interface DetailedHousingData {
-  housingType: string; // e.g., "singles", "semis", "row", "apartments"
-  value: number;
+// Update API interfaces to reflect the actual monthly record structure
+interface MonthlyRecordStarts {
+  year: number;
+  month: number;
+  singlesStarts: number;
+  semisStarts: number;
+  rowStarts: number;
+  aptOtherStarts: number;
+  totalStarts: number;
+}
+
+interface MonthlyRecordCompletions {
+  year: number;
+  month: number;
+  singlesComplete: number;
+  semisComplete: number;
+  rowComplete: number;
+  aptOtherComplete: number;
+  totalComplete: number;
+}
+
+interface APIHousingData {
+  [city: string]: {
+    starts: MonthlyRecordStarts[];
+    completions: MonthlyRecordCompletions[];
+  };
 }
 
 interface TransformedHousingData {
@@ -28,13 +51,6 @@ interface TransformedHousingData {
   apartmentsCompletions: number;
 }
 
-interface APIHousingData {
-  [city: string]: {
-    starts: DetailedHousingData[];
-    completions: DetailedHousingData[];
-  };
-}
-
 const HousingDataChart: React.FC = () => {
   const [data, setData] = useState<TransformedHousingData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,19 +60,27 @@ const HousingDataChart: React.FC = () => {
     return Object.entries(rawData).map(([city, values]) => {
       const { starts, completions } = values;
 
-      const getValue = (arr: DetailedHousingData[], type: string) =>
-        arr.find((item) => item.housingType === type)?.value || 0;
+      // Sum the values for each field across all monthly records
+      const singlesStarts = starts.reduce((sum, record) => sum + (record.singlesStarts || 0), 0);
+      const semisStarts = starts.reduce((sum, record) => sum + (record.semisStarts || 0), 0);
+      const rowStarts = starts.reduce((sum, record) => sum + (record.rowStarts || 0), 0);
+      const apartmentsStarts = starts.reduce((sum, record) => sum + (record.aptOtherStarts || 0), 0);
+
+      const singlesCompletions = completions.reduce((sum, record) => sum + (record.singlesComplete || 0), 0);
+      const semisCompletions = completions.reduce((sum, record) => sum + (record.semisComplete || 0), 0);
+      const rowCompletions = completions.reduce((sum, record) => sum + (record.rowComplete || 0), 0);
+      const apartmentsCompletions = completions.reduce((sum, record) => sum + (record.aptOtherComplete || 0), 0);
 
       return {
         city,
-        singlesStarts: getValue(starts, "singles"),
-        semisStarts: getValue(starts, "semis"),
-        rowStarts: getValue(starts, "row"),
-        apartmentsStarts: getValue(starts, "apartments"),
-        singlesCompletions: getValue(completions, "singles"),
-        semisCompletions: getValue(completions, "semis"),
-        rowCompletions: getValue(completions, "row"),
-        apartmentsCompletions: getValue(completions, "apartments"),
+        singlesStarts,
+        semisStarts,
+        rowStarts,
+        apartmentsStarts,
+        singlesCompletions,
+        semisCompletions,
+        rowCompletions,
+        apartmentsCompletions,
       };
     });
   };
@@ -90,7 +114,6 @@ const HousingDataChart: React.FC = () => {
           <BarChart
             data={data}
             margin={{ top: 20, right: 30, left: 20, bottom: 30 }}
-            // Optional: tweak gaps to space bars out
             barCategoryGap="20%"
             barGap={5}
           >
@@ -99,8 +122,6 @@ const HousingDataChart: React.FC = () => {
             <YAxis />
             <Tooltip />
             <Legend />
-
-            {/* Remove stackId so bars appear side by side */}
             <Bar
               dataKey="singlesStarts"
               fill="#8884d8"
