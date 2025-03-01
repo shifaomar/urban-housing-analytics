@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen} from "@testing-library/react";
+//!!!!!!!!!!!!!!!!!import { fireEvent, waitFor } from "@testing-library/react";
 import HousingDataChart from "../components/HousingDataChart";
 import App from "../App";
 import React from "react";
@@ -7,7 +8,7 @@ import axios from "axios";
 
 // Mock API call inside HousingDataChart component
 jest.mock("axios");
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+//!!!!!!!!!!!const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe("HousingDataChart Component", () => {
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe("HousingDataChart Component", () => {
     expect(screen.getByLabelText("Month:")).toBeInTheDocument();
   });
 
-  /*it("fetches data and updates the chart when year and month change", async () => {
+  /*!!!!!!!!!!!!!!!!it("fetches data and updates the chart when year and month change", async () => {
     mockedAxios.get.mockResolvedValueOnce({
       data: {
         Toronto: { starts: [{ totalStarts: 200 }], completions: [{ totalComplete: 150 }] },

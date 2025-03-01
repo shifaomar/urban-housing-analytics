@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const HousingDataChart = () => {
+const HousingDataChart: React.FC = () => {
   const [year, setYear] = useState('2022');
   const [month, setMonth] = useState('08');
   const [data, setData] = useState([]);
