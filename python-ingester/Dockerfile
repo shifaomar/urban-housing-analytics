@@ -21,8 +21,8 @@ COPY DataIngester.py .
 # run the script every 24 hours.
 COPY ingester-cron /etc/cron.d/ingester-cron
 
-# Convert Windows-style CRLF line endings to Unix-style LF
-RUN sed -i 's/\r$//' /etc/cron.d/ingester-cron
+ # Convert Windows-style CRLF line endings to Unix-style LF
+ RUN sed -i 's/\r$//' /etc/cron.d/ingester-cron
 
 # Give execution rights on the cron job
 RUN chmod 0644 /etc/cron.d/ingester-cron
