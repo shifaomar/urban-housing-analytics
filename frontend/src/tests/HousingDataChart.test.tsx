@@ -3,7 +3,7 @@ import HousingDataChart from "../components/HousingDataChart";
 import App from "../App";
 import React from "react";
 import axios from "axios";
-import { act } from "react-dom/test-utils";
+//import { act } from "react-dom/test-utils";
 
 // Mock API call inside HousingDataChart component
 jest.mock("axios");
