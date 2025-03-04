@@ -1,4 +1,5 @@
 import HousingDataChart from "./components/HousingDataChart"; // New component for visualization
+import YearlyHousingStarts from "./components/YearlyHousingStarts";
 import React from 'react';
 const App: React.FC = () => {
 
@@ -49,7 +50,7 @@ const App: React.FC = () => {
 
       {/* New Housing Data Chart Component */}
       <HousingDataChart />
-
+      <YearlyHousingStarts />
 
     </div>
   );
