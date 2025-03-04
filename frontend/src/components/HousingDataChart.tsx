@@ -88,7 +88,7 @@ const HousingDataChart: React.FC = () => {
   useEffect(() => {
     axios
       .get<APIHousingData>(
-        "http://localhost:3000/api/housings/comparison?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
+        "/api/housings/comparison?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
       )
       .then((response) => {
         const transformed = transformData(response.data);
