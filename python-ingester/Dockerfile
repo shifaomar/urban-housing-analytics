@@ -13,9 +13,23 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install -r requirements.txt
 
+#Used for mock data when data service is not working
+
+########################################################################################
+#              Change DATA_SERVICE to equal NONE when use DataIngester
+########################################################################################
+ENV DATA_SERVICE=MOCK  
+COPY MockData.py .
+COPY housing_starts_completions.json .
+
+
 # Copy the Python code into the container
 # You may need to copy more than one file to get your entire OO program
 COPY DataIngester.py .
+
+# Copy the entrypoint script into the container and make it executable
+COPY runService.sh .
+RUN chmod +x runService.sh
 
 # These next lines set up a cron job to
 # run the script every 24 hours.

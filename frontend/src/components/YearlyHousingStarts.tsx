@@ -2,16 +2,36 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 
+interface ChartData {
+  city: string;
+  total_starts: number;
+  total_completions: number;
+}
+
 const HousingDataChart = () => {
-  const [year, setYear] = useState('2022');
-  const [month, setMonth] = useState('08');
-  const [data, setData] = useState([]);
+  const [year, setYear] = useState('2024');
+  const [month, setMonth] = useState('10');
+  const [data, setData] = useState<ChartData[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(`/api/housings/comparison?cities=Toronto,Hamilton&after=${year}-${month}&before=${year}-${month}`);
-        setData(response.data);
+        const response = await axios.get(
+          `/api/housings/comparison?cities=Toronto,Hamilton&after=${year}-${month}&before=${year}-${month}`
+        );
+        // Transform the response data into an array that Recharts expects.
+        const transformedData: ChartData[] = Object.keys(response.data).map((city) => {
+          const cityData = response.data[city];
+          // Get first element or use default values if empty
+          const starts = cityData.starts[0] || {};
+          const completions = cityData.completions[0] || {};
+          return {
+            city,
+            total_starts: starts.totalStarts || 0,
+            total_completions: completions.totalComplete || 0,
+          };
+        });
+        setData(transformedData);
       } catch (error) {
         console.error('Error fetching data:', error);
       }
