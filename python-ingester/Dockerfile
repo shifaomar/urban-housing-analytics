@@ -21,6 +21,7 @@ RUN pip install -r requirements.txt
 ENV DATA_SERVICE=MOCK  
 COPY MockData.py .
 COPY housing_starts_completions.json .
+COPY labour_market.json .
 
 
 # Copy the Python code into the container

@@ -13,6 +13,15 @@ class MockDataService:
         except ValueError:
             return 0
 
+    @staticmethod
+    def safe_decimal(value):
+        try:
+            if value is None or value == "":
+                return 0.0
+            return float(value)
+        except ValueError:
+            return 0.0
+
     def __init__(self):
         # Database configuration from environment variables
         self.db_config = {
@@ -23,8 +32,9 @@ class MockDataService:
             "database": os.getenv("DB_DATABASE", "template_db")
         }
         print("Database configuration:", self.db_config)
-        # Path to the local JSON file containing housing data.
-        self.mock_json_file = os.path.join(os.path.dirname(__file__), 'housing_starts_completions.json')
+        # Path to the local JSON files
+        self.housing_json_file = os.path.join(os.path.dirname(__file__), 'housing_starts_completions.json')
+        self.labour_market_file = os.path.join(os.path.dirname(__file__), 'labour_market.json')
         # File to store the last ingestion date
         self.date_stamp_file = "dateStamp.txt"
     
@@ -36,19 +46,30 @@ class MockDataService:
         except Exception as e:
             print("Test connection failed:", e)
 
-
-    def load_json_data(self):
+    def load_json_data(self, file_path):
         """
-        Load and return data from the JSON file.
+        Load and return data from a JSON file.
         """
         try:
-            with open(self.mock_json_file, 'r') as file:
+            with open(file_path, 'r') as file:
                 data = json.load(file)
-            print("Mock data loaded successfully.")
+            print(f"Data loaded successfully from {file_path}.")
             return data
         except Exception as e:
-            print(f"Error loading mock data: {e}")
+            print(f"Error loading data from {file_path}: {e}")
             return []
+
+    def load_housing_data(self):
+        """
+        Loads housing starts and completions data.
+        """
+        return self.load_json_data(self.housing_json_file)
+    
+    def load_labour_market_data(self):
+        """
+        Loads labour market data.
+        """
+        return self.load_json_data(self.labour_market_file)
 
     def transform_housing_data(self, data):
         """
@@ -97,6 +118,78 @@ class MockDataService:
             ))
         return transformed
 
+    def transform_labour_market_data(self, data):
+        """
+        Transforms raw labour market data from JSON into a list of tuples matching the
+        employment_data table.
+
+        Expected JSON fields (keys from file):
+          - REC_NUM, SURVYEAR, SURVMNTH, LFSSTAT, PROV, CMA, AGE_12, AGE_6,
+            SEX, MARSTAT, EDUC, MJH, EVERWORK, FTPTLAST, COWMAIN, IMMIG,
+            NAICS_21, NOC_10, HRLYEARN, UNION, PERMTEMP, FIRMSIZE, DURUNEMP,
+            FLOWUNEM, SCHOOLN, EFAMTYPE, FINALWT
+        """
+        transformed = []
+        for record in data:
+            rec_num     = self.safe_int(record.get("REC_NUM"))
+            survyear    = self.safe_int(record.get("SURVYEAR"))
+            survmnth    = self.safe_int(record.get("SURVMNTH"))
+            lfsstat     = self.safe_int(record.get("LFSSTAT"))
+            prov        = self.safe_int(record.get("PROV"))
+            cma         = self.safe_int(record.get("CMA"))
+            age_12      = self.safe_int(record.get("AGE_12"))
+            age_6       = self.safe_int(record.get("AGE_6"))
+            sex         = self.safe_int(record.get("SEX"))
+            marstat     = self.safe_int(record.get("MARSTAT"))
+            educ        = self.safe_int(record.get("EDUC"))
+            mjh         = self.safe_int(record.get("MJH"))
+            everwork    = self.safe_int(record.get("EVERWORK"))
+            ftptlast    = self.safe_int(record.get("FTPTLAST"))
+            cowmain     = self.safe_int(record.get("COWMAIN"))
+            immig       = self.safe_int(record.get("IMMIG"))
+            naics_21    = self.safe_int(record.get("NAICS_21"))
+            noc_10      = self.safe_int(record.get("NOC_10"))
+            hrlyearn    = self.safe_decimal(record.get("HRLYEARN"))
+            unionn      = self.safe_int(record.get("UNION"))  # mapped to UNIONN in DB
+            permtemp    = self.safe_int(record.get("PERMTEMP"))
+            firmsize    = self.safe_int(record.get("FIRMSIZE"))
+            durunemp    = self.safe_int(record.get("DURUNEMP"))
+            flowunem    = self.safe_int(record.get("FLOWUNEM"))
+            schooln     = self.safe_int(record.get("SCHOOLN"))
+            efamtype    = self.safe_int(record.get("EFAMTYPE"))
+            finalwt     = self.safe_decimal(record.get("FINALWT"))
+
+            transformed.append((
+                rec_num,
+                survyear,
+                survmnth,
+                lfsstat,
+                prov,
+                cma,
+                age_12,
+                age_6,
+                sex,
+                marstat,
+                educ,
+                mjh,
+                everwork,
+                ftptlast,
+                cowmain,
+                immig,
+                naics_21,
+                noc_10,
+                hrlyearn,
+                unionn,
+                permtemp,
+                firmsize,
+                durunemp,
+                flowunem,
+                schooln,
+                efamtype,
+                finalwt
+            ))
+        return transformed
+
     def get_last_ingestion_date(self):
         """
         Reads the dateStamp.txt file to get the last ingestion date (YYYY-MM-DD).
@@ -126,6 +219,15 @@ class MockDataService:
             cursor.execute(query, (year, month, cma))
             return cursor.fetchone() is not None
 
+    def record_exists_employment(self, conn, rec_num):
+        """
+        Checks if a record with the given primary key (rec_num) exists in employment_data.
+        """
+        query = "SELECT 1 FROM employment_data WHERE rec_num = %s"
+        with conn.cursor() as cursor:
+            cursor.execute(query, (rec_num,))
+            return cursor.fetchone() is not None
+
     def insert_housing_data(self, data):
         """
         Inserts transformed housing starts & completions data into the table.
@@ -141,33 +243,71 @@ class MockDataService:
             with conn.cursor() as cursor:
                 for record in data:
                     year, month, cma = record[0], record[1], record[2]
-                    print(f"Processing record: Year={year}, Month={month}, CMA={cma}")
+                    print(f"Processing housing record: Year={year}, Month={month}, CMA={cma}")
                     if not self.record_exists(conn, "housing_starts_and_completions", year, month, cma):
-                        print("Inserting record:", record)
+                        print("Inserting housing record:", record)
                         cursor.execute(insert_query, record)
                     else:
-                        print("Record already exists, skipping insertion.")
+                        print("Housing record already exists, skipping insertion.")
             conn.commit()
-            print(f"Housing data inserted successfully.")
+            print("Housing data inserted successfully.")
         except Exception as e:
             print(f"Housing data DB error: {e}")
         finally:
             if conn:
                 conn.close()
 
+    def insert_labour_market_data(self, data):
+        """
+        Inserts transformed labour market data into the employment_data table.
+        """
+        insert_query = """
+            INSERT INTO employment_data 
+            (rec_num, survyear, survmnth, lfsstat, prov, cma, age_12, age_6, sex, marstat, educ, mjh, everwork, ftptlast, cowmain, immig, NAICS_21, NOC_10, HRLYEARN, UNIONN, PERMTEMP, FIRMSIZE, DURUNEMP, FLOWUNEM, SCHOOLN, EFAMTYPE, FINALWT)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        try:
+            conn = pymysql.connect(**self.db_config)
+            with conn.cursor() as cursor:
+                for record in data:
+                    rec_num = record[0]
+                    print(f"Processing labour market record: REC_NUM={rec_num}")
+                    if not self.record_exists_employment(conn, rec_num):
+                        print("Inserting labour market record:", record)
+                        cursor.execute(insert_query, record)
+                    else:
+                        print("Labour market record already exists, skipping insertion.")
+            conn.commit()
+            print("Labour market data inserted successfully.")
+        except Exception as e:
+            print(f"Labour market data DB error: {e}")
+        finally:
+            if conn:
+                conn.close()
+
     def run(self):
         """
-        Main function to load, transform, and insert the mock housing data.
+        Main function to load, transform, and insert the mock housing and labour market data.
         Updates the ingestion timestamp after processing.
         """
-        raw_data = self.load_json_data()
-        if raw_data:
-            housing_data = self.transform_housing_data(raw_data)
+        # Process housing data
+        raw_housing_data = self.load_housing_data()
+        if raw_housing_data:
+            housing_data = self.transform_housing_data(raw_housing_data)
             self.insert_housing_data(housing_data)
         else:
             print("No housing data to process.")
+        
+        # Process labour market data
+        raw_labour_data = self.load_labour_market_data()
+        if raw_labour_data:
+            labour_data = self.transform_labour_market_data(raw_labour_data)
+            self.insert_labour_market_data(labour_data)
+        else:
+            print("No labour market data to process.")
+
         self.update_ingestion_date()
-        print("All housing data ingestion done.")
+        print("All data ingestion done.")
 
 if __name__ == "__main__":
     print("MockData.py is running")
