@@ -125,4 +125,6 @@ public class HousingProjectController {
         List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
         return results;
     }
+
+    // user story 4 endpoints 
 }
