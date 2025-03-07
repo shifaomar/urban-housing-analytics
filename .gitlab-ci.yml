@@ -169,7 +169,7 @@ sonar-analysis-ingester:
     - coverage xml 
     - >-
       sonar-scanner 
-      -Dsonar.projectKey=benevora_ingester 
+      -Dsonar.projectKey=habitaso_ingester 
       -Dsonar.sources=. 
       -Dsonar.host.url=$SONAR_HOST_URL 
       -Dsonar.login=$SONAR_INGESTER_TOKEN 
