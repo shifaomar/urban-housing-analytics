@@ -131,8 +131,10 @@ sonar_analysis_backend:
   image: gradle:8.2.0-jdk17-jammy
   stage: sonar_analysis
   script:
-    - cd backend
-    - gradle build -x checkstyleMain -x checkstyleTest sonar -Dsonar.login=$SONAR_BACKEND_TOKEN  #must build because sonar needs  binaries for parts of the analysis
+  - cd backend
+  - gradle build -x checkstyleMain -x checkstyleTest jacocoTestReport sonar
+    -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml
+    -Dsonar.login=$SONAR_BACKEND_TOKEN
   allow_failure: true
   only:
     #- main
@@ -141,15 +143,16 @@ sonar_analysis_frontend:
   image: sonarsource/sonar-scanner-cli:latest
   stage: sonar_analysis
   script:
-    - cd frontend
-    - npm install  # Install project dependencies
-    - npm run build  # Compile TypeScript to JavaScript
-    - sonar-scanner 
-        -Dsonar.projectKey=habitaso_frontend
-        -Dsonar.sources=. 
-        -Dsonar.host.url=$SONAR_HOST_URL 
-        -Dsonar.login=$SONAR_FRONTEND_TOKEN
-        -Dsonar.qualitygate.wait=true
+  - cd frontend
+  - npm install
+  - npm run build
+  - sonar-scanner 
+      -Dsonar.projectKey=habitaso_frontend
+      -Dsonar.sources=. 
+      -Dsonar.host.url=$SONAR_HOST_URL 
+      -Dsonar.login=$SONAR_FRONTEND_TOKEN
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+      -Dsonar.qualitygate.wait=true
   allow_failure: true
   only:
     #- main
