@@ -240,13 +240,15 @@ class MockDataService:
         """
         try:
             conn = pymysql.connect(**self.db_config)
+            insert_counter = 0
             with conn.cursor() as cursor:
                 for record in data:
                     year, month, cma = record[0], record[1], record[2]
-                    # print(f"Processing housing record: Year={year}, Month={month}, CMA={cma}")
                     if not self.record_exists(conn, "housing_starts_and_completions", year, month, cma):
-                        # print("Inserting housing record:", record)
                         cursor.execute(insert_query, record)
+                        insert_counter += 1
+                        if insert_counter % 25 == 0:
+                            print(f"Inserted {insert_counter} housing records so far.")
                     else:
                         print("Housing record already exists, skipping insertion.")
             conn.commit()
@@ -268,13 +270,15 @@ class MockDataService:
         """
         try:
             conn = pymysql.connect(**self.db_config)
+            insert_counter = 0
             with conn.cursor() as cursor:
                 for record in data:
                     rec_num = record[0]
-                    # print(f"Processing labour market record: REC_NUM={rec_num}")
                     if not self.record_exists_employment(conn, rec_num):
-                        # print("Inserting labour market record:", record)
                         cursor.execute(insert_query, record)
+                        insert_counter += 1
+                        if insert_counter % 1000 == 0:
+                            print(f"Inserted {insert_counter} labour market records so far.")
                     else:
                         print("Labour market record already exists, skipping insertion.")
             conn.commit()
