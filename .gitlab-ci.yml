@@ -1,36 +1,18 @@
-# This file is a template, and might need editing before it works on your project.
-# This is a sample GitLab CI/CD configuration file that should run without any modifications.
-# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
-# it uses echo commands to simulate the pipeline execution.
-#
-# A pipeline is composed of independent jobs that run scripts, grouped into stages.
-# Stages run in sequential order, but jobs within stages run in parallel.
-#
-# For more information, see: https://docs.gitlab.com/ee/ci/yaml/index.html#stages
-#
-# You can copy and paste this template into a new `.gitlab-ci.yml` file.
-# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
-#
-# To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/ee/development/cicd/templates.html
-# This specific template is located at:
-# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
-
 variables:
   SONAR_HOST_URL: "https://sonarqube.socs.uoguelph.ca"
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
   SONAR_BACKEND_TOKEN: "sqp_bcc221f03a12c3dc7263eb49ea090eac485f508f"
   SONAR_FRONTEND_TOKEN: "sqp_af8845d5222599c6300783a49bff0647043a9b57"
   SONAR_INGESTER_TOKEN: "sqp_6f1ca1d87ce11a517fc3ded69fbc2145f8b806e2"
 
-stages: # List of stages for jobs, and their order of execution
+stages:
   - build
   - lint
   - test
   - sonar_analysis
 
-build-backend: # This job runs in the build stage, which runs first.
+build-backend:
   stage: build
   image: eclipse-temurin
   script:
@@ -90,14 +72,7 @@ test-backend:
     - echo 'backend test'
     - cd backend
     - chmod +x gradlew
-    - ./gradlew clean test
-    - ./gradlew jacocoTestReport
-    - |
-      if [ -f build/reports/jacoco/test/jacocoTestReport.csv ]; then
-        awk -F"," '{ instructions += $4 + $5; covered += $5 } END { print covered, "/", instructions, " instructions covered"; print "Total coverage:", 100*covered/instructions,  "%"}' build/reports/jacoco/test/jacocoTestReport.csv;
-      else
-        echo "No jacoco coverage file found.";
-      fi
+    - ./gradlew clean test jacocoTestReport
   artifacts:
     paths:
       - backend/build/reports/jacoco/test
@@ -115,8 +90,8 @@ test-python:
   script:
     - echo 'python test'
     - cd python-ingester
-    - pytest --cov
-    - pytest --junitxml=report.xml
+    - pytest --cov --junitxml=report.xml
+    - coverage xml
   artifacts:
     paths:
       - python-ingester/report.xml
@@ -131,54 +106,53 @@ sonar_analysis_backend:
   image: gradle:8.2.0-jdk17-jammy
   stage: sonar_analysis
   script:
-  - cd backend
-  - gradle build -x checkstyleMain -x checkstyleTest jacocoTestReport sonar
-    -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml
-    -Dsonar.login=$SONAR_BACKEND_TOKEN
+    - cd backend
+    - ./gradlew build -x checkstyleMain -x checkstyleTest
+    - ./gradlew jacocoTestReport
+    - ./gradlew sonar -Dsonar.token=$SONAR_BACKEND_TOKEN -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml
   allow_failure: true
   only:
-    #- main
+    - main
 
 sonar_analysis_frontend:
   image: sonarsource/sonar-scanner-cli:latest
   stage: sonar_analysis
   script:
-  - cd frontend
-  - npm install
-  - npm run build
-  - sonar-scanner 
-      -Dsonar.projectKey=habitaso_frontend
-      -Dsonar.sources=. 
-      -Dsonar.host.url=$SONAR_HOST_URL 
-      -Dsonar.login=$SONAR_FRONTEND_TOKEN
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-      -Dsonar.qualitygate.wait=true
+    - cd frontend
+    - npm install
+    - npm run build
+    - npm test -- --coverage
+    - sonar-scanner \
+        -Dsonar.projectKey=habitaso_frontend \
+        -Dsonar.sources=. \
+        -Dsonar.host.url=$SONAR_HOST_URL \
+        -Dsonar.token=$SONAR_FRONTEND_TOKEN \
+        -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+        -Dsonar.qualitygate.wait=true
   allow_failure: true
   only:
-    #- main
+    - main
 
 sonar-analysis-ingester:
   image: python:3.11-slim
   stage: sonar_analysis
   before_script:
-    - apt-get update && apt-get install -y wget unzip openjdk-17-jdk unixodbc-dev libmariadb-dev
+    - apt-get update && apt-get install -y wget unzip openjdk-17-jdk
     - wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
     - unzip sonar-scanner-cli-5.0.1.3006-linux.zip
     - export PATH="$PATH:$(pwd)/sonar-scanner-5.0.1.3006-linux/bin"
   script:
     - cd python-ingester
     - pip install -r requirements.txt coverage pylint pytest-cov
-    - pytest Ingester_test.py --cov --junitxml=report.xml
-    - coverage xml 
-    - >-
-      sonar-scanner 
-      -Dsonar.projectKey=habitaso_ingester 
-      -Dsonar.sources=. 
-      -Dsonar.host.url=$SONAR_HOST_URL 
-      -Dsonar.login=$SONAR_INGESTER_TOKEN 
-      -Dsonar.python.coverage.reportPaths=coverage.xml 
-      -Dsonar.qualitygate.wait=true
+    - pytest --cov --junitxml=report.xml
+    - coverage xml
+    - sonar-scanner \
+        -Dsonar.projectKey=habitaso_ingester \
+        -Dsonar.sources=. \
+        -Dsonar.host.url=$SONAR_HOST_URL \
+        -Dsonar.token=$SONAR_INGESTER_TOKEN \
+        -Dsonar.python.coverage.reportPaths=coverage.xml \
+        -Dsonar.qualitygate.wait=true
   allow_failure: true
   only:
-    #- main
-
+    - main
