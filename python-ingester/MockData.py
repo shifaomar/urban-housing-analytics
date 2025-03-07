@@ -2,6 +2,9 @@ import os
 import json
 import pymysql
 from datetime import datetime
+import ijson  # incremental JSON parser
+
+BATCH_SIZE = 1000
 
 class MockDataService:
     @staticmethod
@@ -23,7 +26,6 @@ class MockDataService:
             return 0.0
 
     def __init__(self):
-        # Database configuration from environment variables
         self.db_config = {
             "host": os.getenv("DB_HOST", "database"),
             "port": int(os.getenv("DB_PORT", 3306)),
@@ -32,10 +34,8 @@ class MockDataService:
             "database": os.getenv("DB_DATABASE", "template_db")
         }
         print("Database configuration:", self.db_config)
-        # Path to the local JSON files
         self.housing_json_file = os.path.join(os.path.dirname(__file__), 'housing_starts_completions.json')
         self.labour_market_file = os.path.join(os.path.dirname(__file__), 'labour_market.json')
-        # File to store the last ingestion date
         self.date_stamp_file = "dateStamp.txt"
     
     def test_connection(self):
@@ -46,154 +46,81 @@ class MockDataService:
         except Exception as e:
             print("Test connection failed:", e)
 
-    def load_json_data(self, file_path):
-        """
-        Load and return data from a JSON file.
-        """
+    def stream_json_records(self, file_path):
         try:
-            with open(file_path, 'r') as file:
-                data = json.load(file)
-            print(f"Data loaded successfully from {file_path}.")
-            return data
+            with open(file_path, 'r') as f:
+                for record in ijson.items(f, 'item'):
+                    yield record
         except Exception as e:
-            print(f"Error loading data from {file_path}: {e}")
-            return []
+            print(f"Error streaming data from {file_path}: {e}")
 
-    def load_housing_data(self):
-        """
-        Loads housing starts and completions data.
-        """
-        return self.load_json_data(self.housing_json_file)
-    
-    def load_labour_market_data(self):
-        """
-        Loads labour market data.
-        """
-        return self.load_json_data(self.labour_market_file)
+    def transform_housing_record(self, record):
+        try:
+            year = int(record.get("Year", 0))
+            month = int(record.get("Month", 0))
+        except ValueError:
+            year, month = 0, 0
 
-    def transform_housing_data(self, data):
-        """
-        Transforms raw housing data from JSON into a list of tuples matching the
-        housing_starts_and_completions table.
-        
-        Expected JSON fields:
-          - Year, Month, CMA,
-          - Singles_starts, Semis_starts, Row_starts, Apt_Other_starts, Total_starts,
-          - Singles_complete, Semis_complete, Row_complete, Apt_other_complete, Total_complete.
-        """
-        transformed = []
-        for record in data:
-            try:
-                year = int(record.get("Year", 0))
-                month = int(record.get("Month", 0))
-            except ValueError:
-                year, month = 0, 0
+        cma = record.get("CMA", "Unknown")
+        singles_starts = self.safe_int(record.get("Singles_starts", 0))
+        semis_starts = self.safe_int(record.get("Semis_starts", 0))
+        row_starts = self.safe_int(record.get("Row_starts", 0))
+        apt_other_starts = self.safe_int(record.get("Apt_Other_starts", 0))
+        total_starts = self.safe_int(record.get("Total_starts", 0))
+        singles_complete = self.safe_int(record.get("Singles_complete", 0))
+        semis_complete = self.safe_int(record.get("Semis_complete", 0))
+        row_complete = self.safe_int(record.get("Row_complete", 0))
+        apt_other_complete = self.safe_int(record.get("Apt_other_complete", 0))
+        total_complete = self.safe_int(record.get("Total_complete", 0))
 
-            cma = record.get("CMA", "Unknown")
-            singles_starts = self.safe_int(record.get("Singles_starts", 0))
-            semis_starts = self.safe_int(record.get("Semis_starts", 0))
-            row_starts = self.safe_int(record.get("Row_starts", 0))
-            apt_other_starts = self.safe_int(record.get("Apt_Other_starts", 0))
-            total_starts = self.safe_int(record.get("Total_starts", 0))
-            singles_complete = self.safe_int(record.get("Singles_complete", 0))
-            semis_complete = self.safe_int(record.get("Semis_complete", 0))
-            row_complete = self.safe_int(record.get("Row_complete", 0))
-            apt_other_complete = self.safe_int(record.get("Apt_other_complete", 0))
-            total_complete = self.safe_int(record.get("Total_complete", 0))
+        return (
+            year,
+            month,
+            cma,
+            singles_starts,
+            semis_starts,
+            row_starts,
+            apt_other_starts,
+            total_starts,
+            singles_complete,
+            semis_complete,
+            row_complete,
+            apt_other_complete,
+            total_complete
+        )
 
-            transformed.append((
-                year,
-                month,
-                cma,
-                singles_starts,
-                semis_starts,
-                row_starts,
-                apt_other_starts,
-                total_starts,
-                singles_complete,
-                semis_complete,
-                row_complete,
-                apt_other_complete,
-                total_complete
-            ))
-        return transformed
-
-    def transform_labour_market_data(self, data):
-        """
-        Transforms raw labour market data from JSON into a list of tuples matching the
-        employment_data table.
-
-        Expected JSON fields (keys from file):
-          - REC_NUM, SURVYEAR, SURVMNTH, LFSSTAT, PROV, CMA, AGE_12, AGE_6,
-            SEX, MARSTAT, EDUC, MJH, EVERWORK, FTPTLAST, COWMAIN, IMMIG,
-            NAICS_21, NOC_10, HRLYEARN, UNION, PERMTEMP, FIRMSIZE, DURUNEMP,
-            FLOWUNEM, SCHOOLN, EFAMTYPE, FINALWT
-        """
-        transformed = []
-        for record in data:
-            rec_num     = self.safe_int(record.get("REC_NUM"))
-            survyear    = self.safe_int(record.get("SURVYEAR"))
-            survmnth    = self.safe_int(record.get("SURVMNTH"))
-            lfsstat     = self.safe_int(record.get("LFSSTAT"))
-            prov        = self.safe_int(record.get("PROV"))
-            cma         = self.safe_int(record.get("CMA"))
-            age_12      = self.safe_int(record.get("AGE_12"))
-            age_6       = self.safe_int(record.get("AGE_6"))
-            sex         = self.safe_int(record.get("SEX"))
-            marstat     = self.safe_int(record.get("MARSTAT"))
-            educ        = self.safe_int(record.get("EDUC"))
-            mjh         = self.safe_int(record.get("MJH"))
-            everwork    = self.safe_int(record.get("EVERWORK"))
-            ftptlast    = self.safe_int(record.get("FTPTLAST"))
-            cowmain     = self.safe_int(record.get("COWMAIN"))
-            immig       = self.safe_int(record.get("IMMIG"))
-            naics_21    = self.safe_int(record.get("NAICS_21"))
-            noc_10      = self.safe_int(record.get("NOC_10"))
-            hrlyearn    = self.safe_decimal(record.get("HRLYEARN"))
-            unionn      = self.safe_int(record.get("UNION"))  # mapped to UNIONN in DB
-            permtemp    = self.safe_int(record.get("PERMTEMP"))
-            firmsize    = self.safe_int(record.get("FIRMSIZE"))
-            durunemp    = self.safe_int(record.get("DURUNEMP"))
-            flowunem    = self.safe_int(record.get("FLOWUNEM"))
-            schooln     = self.safe_int(record.get("SCHOOLN"))
-            efamtype    = self.safe_int(record.get("EFAMTYPE"))
-            finalwt     = self.safe_decimal(record.get("FINALWT"))
-
-            transformed.append((
-                rec_num,
-                survyear,
-                survmnth,
-                lfsstat,
-                prov,
-                cma,
-                age_12,
-                age_6,
-                sex,
-                marstat,
-                educ,
-                mjh,
-                everwork,
-                ftptlast,
-                cowmain,
-                immig,
-                naics_21,
-                noc_10,
-                hrlyearn,
-                unionn,
-                permtemp,
-                firmsize,
-                durunemp,
-                flowunem,
-                schooln,
-                efamtype,
-                finalwt
-            ))
-        return transformed
+    def transform_labour_market_record(self, record):
+        return (
+            self.safe_int(record.get("REC_NUM")),
+            self.safe_int(record.get("SURVYEAR")),
+            self.safe_int(record.get("SURVMNTH")),
+            self.safe_int(record.get("LFSSTAT")),
+            self.safe_int(record.get("PROV")),
+            self.safe_int(record.get("CMA")),
+            self.safe_int(record.get("AGE_12")),
+            self.safe_int(record.get("AGE_6")),
+            self.safe_int(record.get("SEX")),
+            self.safe_int(record.get("MARSTAT")),
+            self.safe_int(record.get("EDUC")),
+            self.safe_int(record.get("MJH")),
+            self.safe_int(record.get("EVERWORK")),
+            self.safe_int(record.get("FTPTLAST")),
+            self.safe_int(record.get("COWMAIN")),
+            self.safe_int(record.get("IMMIG")),
+            self.safe_int(record.get("NAICS_21")),
+            self.safe_int(record.get("NOC_10")),
+            self.safe_decimal(record.get("HRLYEARN")),
+            self.safe_int(record.get("UNION")),
+            self.safe_int(record.get("PERMTEMP")),
+            self.safe_int(record.get("FIRMSIZE")),
+            self.safe_int(record.get("DURUNEMP")),
+            self.safe_int(record.get("FLOWUNEM")),
+            self.safe_int(record.get("SCHOOLN")),
+            self.safe_int(record.get("EFAMTYPE")),
+            self.safe_decimal(record.get("FINALWT"))
+        )
 
     def get_last_ingestion_date(self):
-        """
-        Reads the dateStamp.txt file to get the last ingestion date (YYYY-MM-DD).
-        """
         try:
             with open(self.date_stamp_file, "r") as f:
                 date_str = f.read().strip()
@@ -202,36 +129,23 @@ class MockDataService:
             return None
 
     def update_ingestion_date(self):
-        """
-        Updates the dateStamp.txt file with the current UTC date.
-        """
         current_date = datetime.utcnow().strftime('%Y-%m-%d')
         with open(self.date_stamp_file, "w") as f:
             f.write(current_date)
 
     def record_exists(self, conn, table, year, month, cma):
-        """
-        Checks if a record with the given composite primary key (Year, Month, CMA)
-        exists in the specified table.
-        """
         query = f"SELECT 1 FROM {table} WHERE Year = %s AND Month = %s AND CMA = %s"
         with conn.cursor() as cursor:
             cursor.execute(query, (year, month, cma))
             return cursor.fetchone() is not None
 
     def record_exists_employment(self, conn, rec_num):
-        """
-        Checks if a record with the given primary key (rec_num) exists in employment_data.
-        """
         query = "SELECT 1 FROM employment_data WHERE rec_num = %s"
         with conn.cursor() as cursor:
             cursor.execute(query, (rec_num,))
             return cursor.fetchone() is not None
 
-    def insert_housing_data(self, data):
-        """
-        Inserts transformed housing starts & completions data into the table.
-        """
+    def insert_housing_data(self):
         insert_query = """
             INSERT INTO housing_starts_and_completions 
             (Year, Month, CMA, Singles_starts, Semis_starts, Row_starts, Apt_other_starts, Total_starts,
@@ -240,18 +154,31 @@ class MockDataService:
         """
         try:
             conn = pymysql.connect(**self.db_config)
-            insert_counter = 0
-            with conn.cursor() as cursor:
-                for record in data:
-                    year, month, cma = record[0], record[1], record[2]
-                    if not self.record_exists(conn, "housing_starts_and_completions", year, month, cma):
-                        cursor.execute(insert_query, record)
-                        insert_counter += 1
-                        if insert_counter % 25 == 0:
-                            print(f"Inserted {insert_counter} housing records so far.")
-                    else:
-                        print("Housing record already exists, skipping insertion.")
-            conn.commit()
+            print("Starting housing data insertion")
+            batch = []
+            batch_count = 0
+            seen_keys = set()  # to track duplicates in the current ingestion run
+            for record in self.stream_json_records(self.housing_json_file):
+                transformed = self.transform_housing_record(record)
+                key = (transformed[0], transformed[1], transformed[2])
+                # Skip if duplicate in current run or already in DB
+                if key in seen_keys or self.record_exists(conn, "housing_starts_and_completions", transformed[0], transformed[1], transformed[2]):
+                    continue
+                seen_keys.add(key)
+                batch.append(transformed)
+                if len(batch) >= BATCH_SIZE:
+                    with conn.cursor() as cursor:
+                        cursor.executemany(insert_query, batch)
+                    conn.commit()
+                    batch_count += 1
+                    print(f"Inserted batch {batch_count} of housing data (batch size {BATCH_SIZE}).")
+                    batch = []
+            if batch:
+                with conn.cursor() as cursor:
+                    cursor.executemany(insert_query, batch)
+                conn.commit()
+                batch_count += 1
+                print(f"Inserted final batch {batch_count} of housing data (batch size {len(batch)}).")
             print("Housing data inserted successfully.")
         except Exception as e:
             print(f"Housing data DB error: {e}")
@@ -259,10 +186,7 @@ class MockDataService:
             if conn:
                 conn.close()
 
-    def insert_labour_market_data(self, data):
-        """
-        Inserts transformed labour market data into the employment_data table.
-        """
+    def insert_labour_market_data(self):
         insert_query = """
             INSERT INTO employment_data 
             (rec_num, survyear, survmnth, lfsstat, prov, cma, age_12, age_6, sex, marstat, educ, mjh, everwork, ftptlast, cowmain, immig, NAICS_21, NOC_10, HRLYEARN, UNIONN, PERMTEMP, FIRMSIZE, DURUNEMP, FLOWUNEM, SCHOOLN, EFAMTYPE, FINALWT)
@@ -270,18 +194,31 @@ class MockDataService:
         """
         try:
             conn = pymysql.connect(**self.db_config)
-            insert_counter = 0
-            with conn.cursor() as cursor:
-                for record in data:
-                    rec_num = record[0]
-                    if not self.record_exists_employment(conn, rec_num):
-                        cursor.execute(insert_query, record)
-                        insert_counter += 1
-                        if insert_counter % 1000 == 0:
-                            print(f"Inserted {insert_counter} labour market records so far.")
-                    else:
-                        print("Labour market record already exists, skipping insertion.")
-            conn.commit()
+            print("Starting labour market data insertion")
+            batch = []
+            batch_count = 0
+            seen_rec_nums = set()  # track seen primary keys in this ingestion run
+            for record in self.stream_json_records(self.labour_market_file):
+                transformed = self.transform_labour_market_record(record)
+                rec_num = transformed[0]
+                # Skip if duplicate in current run or already in DB
+                if rec_num in seen_rec_nums or self.record_exists_employment(conn, rec_num):
+                    continue
+                seen_rec_nums.add(rec_num)
+                batch.append(transformed)
+                if len(batch) >= BATCH_SIZE:
+                    with conn.cursor() as cursor:
+                        cursor.executemany(insert_query, batch)
+                    conn.commit()
+                    batch_count += 1
+                    print(f"Inserted batch {batch_count} of labour market data (batch size {BATCH_SIZE}).")
+                    batch = []
+            if batch:
+                with conn.cursor() as cursor:
+                    cursor.executemany(insert_query, batch)
+                conn.commit()
+                batch_count += 1
+                print(f"Inserted final batch {batch_count} of labour market data (batch size {len(batch)}).")
             print("Labour market data inserted successfully.")
         except Exception as e:
             print(f"Labour market data DB error: {e}")
@@ -290,25 +227,15 @@ class MockDataService:
                 conn.close()
 
     def run(self):
-        """
-        Main function to load, transform, and insert the mock housing and labour market data.
-        Updates the ingestion timestamp after processing.
-        """
-        # Process housing data
-        raw_housing_data = self.load_housing_data()
-        if raw_housing_data:
-            housing_data = self.transform_housing_data(raw_housing_data)
-            self.insert_housing_data(housing_data)
+        if os.path.exists(self.housing_json_file):
+            self.insert_housing_data()
         else:
-            print("No housing data to process.")
+            print("No housing data file found.")
         
-        # Process labour market data
-        raw_labour_data = self.load_labour_market_data()
-        if raw_labour_data:
-            labour_data = self.transform_labour_market_data(raw_labour_data)
-            self.insert_labour_market_data(labour_data)
+        if os.path.exists(self.labour_market_file):
+            self.insert_labour_market_data()
         else:
-            print("No labour market data to process.")
+            print("No labour market data file found.")
 
         self.update_ingestion_date()
         print("All data ingestion done.")
