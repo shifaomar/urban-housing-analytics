@@ -243,9 +243,9 @@ class MockDataService:
             with conn.cursor() as cursor:
                 for record in data:
                     year, month, cma = record[0], record[1], record[2]
-                    print(f"Processing housing record: Year={year}, Month={month}, CMA={cma}")
+                    # print(f"Processing housing record: Year={year}, Month={month}, CMA={cma}")
                     if not self.record_exists(conn, "housing_starts_and_completions", year, month, cma):
-                        print("Inserting housing record:", record)
+                        # print("Inserting housing record:", record)
                         cursor.execute(insert_query, record)
                     else:
                         print("Housing record already exists, skipping insertion.")
@@ -271,9 +271,9 @@ class MockDataService:
             with conn.cursor() as cursor:
                 for record in data:
                     rec_num = record[0]
-                    print(f"Processing labour market record: REC_NUM={rec_num}")
+                    # print(f"Processing labour market record: REC_NUM={rec_num}")
                     if not self.record_exists_employment(conn, rec_num):
-                        print("Inserting labour market record:", record)
+                        # print("Inserting labour market record:", record)
                         cursor.execute(insert_query, record)
                     else:
                         print("Labour market record already exists, skipping insertion.")
