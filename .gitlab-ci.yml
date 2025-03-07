@@ -165,7 +165,7 @@ sonar-analysis-ingester:
   script:
     - cd ingester
     - pip install -r requirements.txt coverage pylint pytest-cov
-    - pytest src/test.py --cov --junitxml=report.xml
+    - pytest Ingester_test.py --cov --junitxml=report.xml
     - coverage xml 
     - >-
       sonar-scanner 
