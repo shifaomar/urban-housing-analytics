@@ -2,7 +2,6 @@
 
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
-import axios from "axios";
 import ApartmentStartsScatter from "../components/ApartmentStartsScatter";
 
 // Mock axios to simulate the backend API call
