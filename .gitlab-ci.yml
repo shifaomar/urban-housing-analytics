@@ -16,10 +16,19 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
+variables:
+  SONAR_HOST_URL: "https://sonarqube.socs.uoguelph.ca"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  SONAR_BACKEND_TOKEN: "sqp_bcc221f03a12c3dc7263eb49ea090eac485f508f"
+  SONAR_FRONTEND_TOKEN: "sqp_af8845d5222599c6300783a49bff0647043a9b57"
+  SONAR_INGESTER_TOKEN: "sqp_6f1ca1d87ce11a517fc3ded69fbc2145f8b806e2"
+
 stages: # List of stages for jobs, and their order of execution
   - build
   - lint
   - test
+  - sonar_analysis
 
 build-backend: # This job runs in the build stage, which runs first.
   stage: build
@@ -117,3 +126,56 @@ test-python:
   rules:
     - when: always
   allow_failure: false
+
+sonar_analysis_backend:
+  image: gradle:8.2.0-jdk17-jammy
+  stage: sonar_analysis
+  script:
+    - cd backend
+    - gradle build -x checkstyleMain -x checkstyleTest sonar -Dsonar.login=$SONAR_BACKEND_TOKEN  #must build because sonar needs  binaries for parts of the analysis
+  allow_failure: true
+  only:
+    - main
+
+sonar_analysis_frontend:
+  image: sonarsource/sonar-scanner-cli:latest
+  stage: sonar_analysis
+  script:
+    - cd frontend
+    - npm install  # Install project dependencies
+    - npm run build  # Compile TypeScript to JavaScript
+    - sonar-scanner 
+        -Dsonar.projectKey=habitaso_frontend
+        -Dsonar.sources=. 
+        -Dsonar.host.url=$SONAR_HOST_URL 
+        -Dsonar.login=$SONAR_FRONTEND_TOKEN
+        -Dsonar.qualitygate.wait=true
+  allow_failure: true
+  only:
+    - main
+
+sonar-analysis-ingester:
+  image: python:3.11-slim
+  stage: sonar_analysis
+  before_script:
+    - apt-get update && apt-get install -y wget unzip openjdk-17-jdk unixodbc-dev libmariadb-dev
+    - wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+    - unzip sonar-scanner-cli-5.0.1.3006-linux.zip
+    - export PATH="$PATH:$(pwd)/sonar-scanner-5.0.1.3006-linux/bin"
+  script:
+    - cd ingester
+    - pip install -r requirements.txt coverage pylint pytest-cov
+    - pytest src/test.py --cov --junitxml=report.xml
+    - coverage xml 
+    - >-
+      sonar-scanner 
+      -Dsonar.projectKey=benevora_ingester 
+      -Dsonar.sources=. 
+      -Dsonar.host.url=$SONAR_HOST_URL 
+      -Dsonar.login=$SONAR_INGESTER_TOKEN 
+      -Dsonar.python.coverage.reportPaths=coverage.xml 
+      -Dsonar.qualitygate.wait=true
+  allow_failure: true
+  only:
+    - main
+
