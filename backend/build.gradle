@@ -63,8 +63,8 @@ test {
 
 sonar {
  properties {
-   property "sonar.projectName","project-name-here"
-   property "sonar.projectKey","project-key-here"
+   property "sonar.projectName","habitaso_backend"
+   property "sonar.projectKey","habitaso_backend"
    property "sonar.qualitygate.wait", true 
    property "sonar.sources", "src/main/java"
    property "sonar.java.binaries", "build/classes/java/main"
