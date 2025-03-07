@@ -28,7 +28,7 @@ const ApartmentStartsScatter: React.FC = () => {
   // On mount, fetch data from the backend
   useEffect(() => {
     axios
-      .get<ApartmentUnemploymentData[]>("/api/housings/apartment-unemployment?cities=Toronto,Hamilton")
+      .get<ApartmentUnemploymentData[]>("/api/labour/scatter?cities=Toronto,Hamilton&after=2024-10&before=2024-11")
       .then((res) => {
         setData(res.data);
         setLoading(false);
@@ -40,23 +40,13 @@ const ApartmentStartsScatter: React.FC = () => {
       });
   }, []);
 
-  // Fake data 
-  // useEffect(() => {
-    
-  //   setData([
-  //     { city: "Hamilton", unemploymentRate: 6.2, apartmentStarts: 90 },
-  //     { city: "Toronto", unemploymentRate: 5.1, apartmentStarts: 150 }
-  //   ]);
-  //   setLoading(false);
-  // }, []);
-
   // Separate the data by city for easier plotting
   const hamiltonData = data.filter((d) => d.city === "Hamilton");
   const torontoData = data.filter((d) => d.city === "Toronto");
 
   return (
     <div style={{ margin: "2em auto", width: "80%", textAlign: "center" }}>
-      <h2>Apartment Starts vs. Unemployment Ratio</h2>
+      <h2>Apartment Starts vs. Unemployment Ratio for 2024-10 to 2024-11</h2>
       {loading ? (
         <p>Loading data...</p>
       ) : error ? (
@@ -65,10 +55,6 @@ const ApartmentStartsScatter: React.FC = () => {
         <ResponsiveContainer width="100%" height={500}>
           <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
             <CartesianGrid />
-            {/* 
-              X-axis is unemployment ratio, Y-axis is apartment starts 
-              Adjust the domain or tick formatting as needed 
-            */}
             <XAxis
               type="number"
               dataKey="unemploymentRate"
@@ -81,22 +67,10 @@ const ApartmentStartsScatter: React.FC = () => {
               name="Apartment Starts"
             />
             <Tooltip cursor={{ strokeDasharray: "3 3" }} />
-            <Legend />
-
-            {/* 
-              Two separate Scatter components for Hamilton and Toronto, 
-              each pulling from its own data array 
-            */}
-            <Scatter
-              name="Hamilton"
-              data={hamiltonData}
-              fill="#8884d8"
-            />
-            <Scatter
-              name="Toronto"
-              data={torontoData}
-              fill="#82ca9d"
-            />
+            {/* Added data-testid to Legend for testing */}
+            <Legend data-testid="legend" />
+            <Scatter name="Hamilton" data={hamiltonData} fill="#8884d8" />
+            <Scatter name="Toronto" data={torontoData} fill="#82ca9d" />
           </ScatterChart>
         </ResponsiveContainer>
       )}
