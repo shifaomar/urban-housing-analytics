@@ -163,7 +163,7 @@ sonar-analysis-ingester:
     - unzip sonar-scanner-cli-5.0.1.3006-linux.zip
     - export PATH="$PATH:$(pwd)/sonar-scanner-5.0.1.3006-linux/bin"
   script:
-    - cd ingester
+    - cd python-ingester
     - pip install -r requirements.txt coverage pylint pytest-cov
     - pytest Ingester_test.py --cov --junitxml=report.xml
     - coverage xml 
