@@ -4,7 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.0.11.RELEASE'
     id 'jacoco'
     id 'checkstyle'
-
+    id "org.sonarqube" version "5.1.0.4882"
 }
 
 checkstyle {
@@ -61,6 +61,14 @@ test {
 
  }
 
-
+sonar {
+ properties {
+   property "sonar.projectName","project-name-here"
+   property "sonar.projectKey","project-key-here"
+   property "sonar.qualitygate.wait", true 
+   property "sonar.sources", "src/main/java"
+   property "sonar.java.binaries", "build/classes/java/main"
+ }
+}
 
 
