@@ -4,7 +4,9 @@ export DATA_SERVICE=${DATA_SERVICE:-MOCK}
 
 cd /usr/app
 if [ "$DATA_SERVICE" = "MOCK" ]; then
-    echo "Running MockData.py"
+    echo "Running MockDataHousing.py"
+    echo "Running MockDataLabour.py"
+    
     /usr/local/bin/python MockData.py
 else
     echo "Running DataIngester.py"

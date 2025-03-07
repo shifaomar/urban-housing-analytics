@@ -19,7 +19,8 @@ RUN pip install -r requirements.txt
 #              Change DATA_SERVICE to equal NONE when use DataIngester
 ########################################################################################
 ENV DATA_SERVICE=MOCK  
-COPY MockData.py .
+COPY MockDataHousing.py .
+COPY MockDataLabour.py .
 COPY housing_starts_completions.json .
 COPY labour_market.json .
 
