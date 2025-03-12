@@ -4,6 +4,9 @@ import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.dao.HousingProjectDao;
 import com.example.cis4900.spring.template.trends.dao.HousingStartsAndCompletionsDao;
+import com.example.cis4900.spring.template.trends.models.CombinedDataDTO;
+import com.example.cis4900.spring.template.trends.models.EmploymentDataDTO;
+
 
 import java.util.HashMap;
 import java.util.List;

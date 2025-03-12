@@ -2,6 +2,7 @@ package com.example.cis4900.spring.template.controllers;
 
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
+import com.example.cis4900.spring.template.trends.models.CombinedDataDTO;
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -132,26 +133,25 @@ public class HousingProjectController {
    // Endpoint to get aggregated employment data and housing completions
     // curl -v "http://localhost:3000/api/housings/combined-data/Toronto?after=2024-01&before=2024-12"
     @GetMapping("/combined-data/{city}")
-    public ResponseEntity<Object> getCombinedData(@PathVariable String city, 
-                                                @RequestParam(name = "after", required = false) String after, 
-                                                @RequestParam(name = "before", required = false) String before) {
-        // Validate date range format (ensure "after" and "before" are provided)
+    public ResponseEntity<?> getCombinedData(
+            @PathVariable String city,
+            @RequestParam(name = "after", required = false) String after,
+            @RequestParam(name = "before", required = false) String before) {
+
         if (after == null || before == null) {
             return ResponseEntity.badRequest().body("Both 'after' and 'before' dates must be provided.");
         }
 
-        // Parse the year from the 'after' and 'before' dates
         int startYear = Integer.parseInt(after.split("-")[0]);
         int endYear = Integer.parseInt(before.split("-")[0]);
 
-        // Call the service layer to get the combined data from DAO
-        List<Object[]> combinedData = service.getCombinedDataByCityAndDateRange(city, startYear, endYear);
+        CombinedDataDTO combinedData = service.getCombinedDataByCityAndDateRange(city, startYear, endYear);
 
-        // If data is found, return it, else return a bad request
-        if (combinedData != null && !combinedData.isEmpty()) {
+        if (combinedData != null) {
             return ResponseEntity.ok(combinedData);
         } else {
             return ResponseEntity.badRequest().body("No data found for the specified city or date range.");
         }
     }
+
 }
