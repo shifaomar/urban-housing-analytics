@@ -1,6 +1,8 @@
 package com.example.cis4900.spring.template.trends;
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
+import com.example.cis4900.spring.template.trends.models.CombinedDataDTO;
+
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,10 @@ public interface HousingProjectService {
     List<HousingStartsAndCompletionsModel> getHousingCompletions(String cma, String after, String before);
     List<HousingStartsAndCompletionsModel> getHousingStartsDwellingType(String cma, String dwellingType);
     List<HousingStartsAndCompletionsModel> getHousingCompletionsDwellingType(String cma, String dwellingType);
+
+    //User Story 6
+    CombinedDataDTO getCombinedDataByCityAndDateRange(String city, int startYear, int endYear);
+
 
 
 }

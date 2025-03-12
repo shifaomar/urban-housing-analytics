@@ -176,4 +176,29 @@ public class HousingProjectServiceImpl implements HousingProjectService {
         return comparison;
     }
 
+    //User story 6
+    @Override
+    public CombinedDataDTO getCombinedDataByCityAndDateRange(String city, int startYear, int endYear) {
+
+        String province = "Ontario"; // Or however you define it
+
+        // Use the startsCompletionsDao instead of a separate EmploymentDataDao
+        List<Object[]> employmentRawData = startsCompletionsDao.getAggregatedLaborForceByAgeGroup(province, city, startYear, endYear);
+
+        List<EmploymentDataDTO> employmentData = employmentRawData.stream()
+            .map(record -> {
+                String ageGroup = (String) record[0];
+                Long totalLaborForce = (record[1] instanceof Long)
+                                    ? (Long) record[1]
+                                    : ((Number) record[1]).longValue();
+                return new EmploymentDataDTO(ageGroup, totalLaborForce);
+            })
+            .collect(Collectors.toList());
+
+        List<HousingStartsAndCompletionsModel> housingCompletions = getHousingCompletions(city, startYear + "-01", endYear + "-12");
+
+        return new CombinedDataDTO(employmentData, housingCompletions);
+    }
+
+
 }

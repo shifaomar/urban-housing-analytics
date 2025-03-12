@@ -30,7 +30,16 @@ public interface HousingStartsAndCompletionsDao extends JpaRepository<HousingSta
            "(:dwellingType = 'apartments' AND h.aptOtherComplete IS NOT NULL))")
     List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@Param("cma") String cma, @Param("dwellingType") String dwellingType);
 
-
+    //User Story 6
+    @Query("SELECT e.age_12 AS ageGroup, SUM(e.FINALWT) AS totalLaborForce " +
+       "FROM EmploymentData e " +
+       "WHERE e.prov = :province AND e.cma = :cma " +
+       "AND e.survyear BETWEEN :startYear AND :endYear " +
+       "GROUP BY e.age_12")
+     List<Object[]> getAggregatedLaborForceByAgeGroup(@Param("province") String province, 
+                                                 @Param("cma") String cma, 
+                                                 @Param("startYear") int startYear, 
+                                                 @Param("endYear") int endYear);
     
 
 }
