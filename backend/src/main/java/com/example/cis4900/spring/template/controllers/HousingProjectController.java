@@ -2,7 +2,7 @@ package com.example.cis4900.spring.template.controllers;
 
 import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
-import com.example.cis4900.spring.template.trends.models.CombinedDataDTO;
+import com.example.cis4900.spring.template.trends.models.EmploymentDataModel;
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+
 
 
 
@@ -130,28 +132,17 @@ public class HousingProjectController {
     // user story 4 endpoints 
 
     //user story 6 endpoints
-   // Endpoint to get aggregated employment data and housing completions
-    // curl -v "http://localhost:3000/api/housings/combined-data/Toronto?after=2024-01&before=2024-12"
-    @GetMapping("/combined-data/{city}")
-    public ResponseEntity<?> getCombinedData(
-            @PathVariable String city,
+    // curl -v "http://localhost:3000/api/housings/employment-housing?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
+    @GetMapping("/employment-housing")
+    public ResponseEntity<Map<String, Object>> getEmploymentAndHousing(
+            @RequestParam(name = "cities") String cities,
             @RequestParam(name = "after", required = false) String after,
             @RequestParam(name = "before", required = false) String before) {
 
-        if (after == null || before == null) {
-            return ResponseEntity.badRequest().body("Both 'after' and 'before' dates must be provided.");
-        }
-
-        int startYear = Integer.parseInt(after.split("-")[0]);
-        int endYear = Integer.parseInt(before.split("-")[0]);
-
-        CombinedDataDTO combinedData = service.getCombinedDataByCityAndDateRange(city, startYear, endYear);
-
-        if (combinedData != null) {
-            return ResponseEntity.ok(combinedData);
-        } else {
-            return ResponseEntity.badRequest().body("No data found for the specified city or date range.");
-        }
+        List<String> cityList = Arrays.asList(cities.split(","));
+        Map<String, Object> result = service.getEmploymentAndHousingData(cityList, after, before);
+        
+        return ResponseEntity.ok(result);
     }
 
 }

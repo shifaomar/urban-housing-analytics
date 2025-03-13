@@ -4,8 +4,7 @@ import com.example.cis4900.spring.template.trends.models.HousingProjectModel;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.dao.HousingProjectDao;
 import com.example.cis4900.spring.template.trends.dao.HousingStartsAndCompletionsDao;
-import com.example.cis4900.spring.template.trends.models.CombinedDataDTO;
-import com.example.cis4900.spring.template.trends.models.EmploymentDataDTO;
+import com.example.cis4900.spring.template.trends.models.EmploymentDataModel;
 
 
 import java.util.HashMap;
@@ -25,6 +24,8 @@ public class HousingProjectServiceImpl implements HousingProjectService {
 
    @Autowired
    private HousingStartsAndCompletionsDao startsCompletionsDao;
+
+
 
    @Override
    public String addHousingData(HousingProjectModel newData)
@@ -181,27 +182,28 @@ public class HousingProjectServiceImpl implements HousingProjectService {
 
     //User story 6
     @Override
-    public CombinedDataDTO getCombinedDataByCityAndDateRange(String city, int startYear, int endYear) {
+    public Map<String, Object> getEmploymentAndHousingData(List<String> cities, String after, String before) {
+        // Step 1: Get employment data aggregated by age group
+        List<Object[]> employmentResults = startsCompletionsDao.getAggregatedEmploymentByAgeGroup(cities, after, before);
 
-        String province = "Ontario"; // Or however you define it
+        List<Map<String, Object>> employmentData = employmentResults.stream().map(obj -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("year", obj[0]);
+            map.put("month", obj[1]);
+            map.put("ageGroup", obj[2]);
+            map.put("labourForce", obj[3]);
+            return map;
+        }).collect(Collectors.toList());
 
-        // Use the startsCompletionsDao instead of a separate EmploymentDataDao
-        List<Object[]> employmentRawData = startsCompletionsDao.getAggregatedLaborForceByAgeGroup(province, city, startYear, endYear);
+        // Step 2: Get housing completions
+        Map<String, Map<String, List<Map<String, Object>>>> housingCompletionData = getHousingComparison(cities, after, before);
 
-        List<EmploymentDataDTO> employmentData = employmentRawData.stream()
-            .map(record -> {
-                String ageGroup = (String) record[0];
-                Long totalLaborForce = (record[1] instanceof Long)
-                                    ? (Long) record[1]
-                                    : ((Number) record[1]).longValue();
-                return new EmploymentDataDTO(ageGroup, totalLaborForce);
-            })
-            .collect(Collectors.toList());
+        // Step 3: Combine both datasets
+        Map<String, Object> combinedData = new HashMap<>();
+        combinedData.put("employmentData", employmentData);
+        combinedData.put("housingCompletions", housingCompletionData);
 
-        List<HousingStartsAndCompletionsModel> housingCompletions = getHousingCompletions(city, startYear + "-01", endYear + "-12");
-
-        return new CombinedDataDTO(employmentData, housingCompletions);
+        return combinedData;
     }
-
 
 }

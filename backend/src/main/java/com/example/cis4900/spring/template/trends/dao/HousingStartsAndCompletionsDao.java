@@ -1,6 +1,7 @@
 package com.example.cis4900.spring.template.trends.dao;
 
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
+import com.example.cis4900.spring.template.trends.models.EmploymentDataModel;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -30,17 +31,24 @@ public interface HousingStartsAndCompletionsDao extends JpaRepository<HousingSta
            "(:dwellingType = 'apartments' AND h.aptOtherComplete IS NOT NULL))")
     List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@Param("cma") String cma, @Param("dwellingType") String dwellingType);
 
-    //User Story 6
-    @Query("SELECT e.age_12 AS ageGroup, SUM(e.FINALWT) AS totalLaborForce " +
-       "FROM EmploymentData e " +
-       "WHERE e.prov = :province AND e.cma = :cma " +
-       "AND e.survyear BETWEEN :startYear AND :endYear " +
-       "GROUP BY e.age_12")
-     List<Object[]> getAggregatedLaborForceByAgeGroup(@Param("province") String province, 
-                                                 @Param("cma") String cma, 
-                                                 @Param("startYear") int startYear, 
-                                                 @Param("endYear") int endYear);
-    
 
+    @Query("SELECT e.year AS year, " +
+           "e.month AS month, " +
+           "e.age12 AS ageGroup, " +
+           "SUM(e.labourForce) AS totalLabourForce " +
+           "FROM EmploymentDataModel e " +
+           "WHERE e.cma IN :cmas " +
+           "AND CONCAT(e.year, '-', LPAD(e.month, 2, '0')) >= :after " +
+           "AND CONCAT(e.year, '-', LPAD(e.month, 2, '0')) <= :before " +
+           "AND e.labourForce IS NOT NULL " +  // Optional: filter out nulls if needed
+           "GROUP BY e.year, e.month, e.age12 " +
+           "ORDER BY e.year ASC, e.month ASC")
+       List<Object[]> getAggregatedEmploymentByAgeGroup(@Param("cmas") List<String> cmas,
+                                                        @Param("after") String after,
+                                                        @Param("before") String before);
+
+
+
+    
 }
 
