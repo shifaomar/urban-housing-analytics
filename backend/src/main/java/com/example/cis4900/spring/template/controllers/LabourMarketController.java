@@ -109,24 +109,19 @@ public class LabourMarketController {
             @RequestParam String city,
             @RequestParam String after,
             @RequestParam String before) {
-
-        // 1. Get aggregated labour data (grouped by age).
-        Map<Integer, Long> aggregatedLabourData = labourService.getLabourDataGroupedByAge(city, after, before);
-
-        // 2. Retrieve housing completions data.
-        List<HousingStartsAndCompletionsModel> completionsData = housingService.getHousingCompletions(city, after, before);
-
-        // 3. Map housing data into DTO's expected structure.
-        List<AgeGroupAnalysisDto.MonthlyHousingData> monthlyHousingData = completionsData.stream()
-                .map(record -> new AgeGroupAnalysisDto.MonthlyHousingData(
-                        record.getYear(), record.getMonth(), record.getTotalComplete()))
-                .collect(Collectors.toList());
-
-        // 4. Create the DTO instance with both sets of data.
-        AgeGroupAnalysisDto dto = new AgeGroupAnalysisDto(aggregatedLabourData, monthlyHousingData);
-
-        return ResponseEntity.ok(dto);
+        try {
+            Map<Integer, Long> aggregatedLabourData = labourService.getLabourDataGroupedByAge(city, after, before);
+            List<HousingStartsAndCompletionsModel> completionsData = housingService.getHousingCompletions(city, after, before);
+            List<AgeGroupAnalysisDto.MonthlyHousingData> monthlyHousingData = completionsData.stream()
+                    .map(record -> new AgeGroupAnalysisDto.MonthlyHousingData(record.getYear(), record.getMonth(), record.getTotalComplete()))
+                    .collect(Collectors.toList());
+            AgeGroupAnalysisDto dto = new AgeGroupAnalysisDto(aggregatedLabourData, monthlyHousingData);
+            return ResponseEntity.ok(dto);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().build();
+        }
     }
+
     
     
 }

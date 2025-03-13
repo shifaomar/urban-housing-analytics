@@ -144,4 +144,6 @@ public class HousingProjectServiceImplTest {
         assertEquals(1, result.size());
         assertEquals(234, result.get(0).getSinglesComplete());
     }
+
+    
 }
