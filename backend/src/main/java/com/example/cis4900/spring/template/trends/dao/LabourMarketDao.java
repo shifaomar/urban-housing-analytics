@@ -16,4 +16,14 @@ public interface LabourMarketDao extends JpaRepository<LabourMarketModel, Intege
     List<LabourMarketModel> getUnemploymentDataInRange(@Param("cma") Integer cma,
                                                          @Param("afterYM") Integer afterYM,
                                                          @Param("beforeYM") Integer beforeYM);
+
+       @Query("SELECT l.age12 AS ageGroup, COUNT(l) AS count " +
+              "FROM LabourMarketModel l " +
+              "WHERE l.cma = :cma " +
+              "AND (l.surveyYear * 100 + l.surveyMonth) BETWEEN :afterYM AND :beforeYM " +
+              "GROUP BY l.age12")
+       List<Object[]> getAggregatedLabourDataByAgeGroup(@Param("cma") Integer cma,
+                                                 @Param("afterYM") Integer afterYM,
+                                                 @Param("beforeYM") Integer beforeYM);
+
 }
