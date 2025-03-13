@@ -134,7 +134,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
         })
         .sort((a, b) => a.month.localeCompare(b.month));
       setHousingData(housingDataArray);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching dashboard data:", err);
       setError("Failed to load dashboard data. Please try again.");
     } finally {
@@ -152,7 +152,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
   };
 
   // When a bar is clicked, open the drill-down modal.
-  const handleAgeBarClick = (data: any, index: number) => {
+  const handleAgeBarClick = (data: AgeGroupData) => {
     setSelectedAgeGroup(data.ageGroup);
     setSelectedCount(data.count);
     setModalOpen(true);
@@ -230,6 +230,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     fill="#8884d8"
                     onClick={handleAgeBarClick}
                     cursor="pointer"
+                    data-testid="age-bar"
                   />
                 </BarChart>
               </ResponsiveContainer>
