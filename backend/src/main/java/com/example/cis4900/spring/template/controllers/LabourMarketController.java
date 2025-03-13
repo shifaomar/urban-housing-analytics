@@ -2,6 +2,7 @@ package com.example.cis4900.spring.template.controllers;
 
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import com.example.cis4900.spring.template.trends.LabourMarketService;
+import com.example.cis4900.spring.template.trends.dto.AgeGroupAnalysisDto;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.models.LabourMarketModel;
 import com.example.cis4900.spring.template.trends.models.ScatterDataModel;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/labour")
@@ -80,6 +83,50 @@ public class LabourMarketController {
         return ResponseEntity.ok(scatterDataList);
     }
 
+    
+    // New endpoint for Age Group Analysis using DTO:
+    // Endpoint: GET /api/labour/analysis/age-group?city=Toronto&after=YYYY-MM&before=YYYY-MM
+    // endpoint only calls one cma at a time, must call either Toronto or Hamilton 
+
+    /*
+     
+     labourData: A map where keys (1–12) represent age groups, and values are the count of labour market records for each group.
+
+        - {1: '15 to 19 years', 2: '20 to 24 years', 3: '25 to 29 years', 4: '30 to 34 years', 5: '35 to 39 years', 6: '40 to 44 years', 7: '45 to 49 years', 8: '50 to 54 years', 9: '55 to 59 years', 10: '60 to 64 years', 11: '65 to 69 years', 12: '70 and over'}
+
+     housingData: An array of monthly housing completions.
+        - year: The year of the data.
+        - month: The month of the data.
+        - completions: The number of housing completions recorded for that month. 
+
+        example output: 
+        curl "http://localhost:8080/api/labour/analysis/age-group?city=Toronto&after=2024-10&before=2024-11"
+        {"labourData":{"1":853,"2":898,"3":936,"4":866,"5":914,"6":944,"7":864,"8":1008,"9":954,"10":951,"11":786,"12":1792},"housingData":[{"year":2024,"month":10,"completions":2364},{"year":2024,"month":11,"completions":1406}]}
+
+     */
+    @GetMapping("/analysis/age-group")
+    public ResponseEntity<AgeGroupAnalysisDto> getAgeGroupAnalysis(
+            @RequestParam String city,
+            @RequestParam String after,
+            @RequestParam String before) {
+
+        // 1. Get aggregated labour data (grouped by age).
+        Map<Integer, Long> aggregatedLabourData = labourService.getLabourDataGroupedByAge(city, after, before);
+
+        // 2. Retrieve housing completions data.
+        List<HousingStartsAndCompletionsModel> completionsData = housingService.getHousingCompletions(city, after, before);
+
+        // 3. Map housing data into DTO's expected structure.
+        List<AgeGroupAnalysisDto.MonthlyHousingData> monthlyHousingData = completionsData.stream()
+                .map(record -> new AgeGroupAnalysisDto.MonthlyHousingData(
+                        record.getYear(), record.getMonth(), record.getTotalComplete()))
+                .collect(Collectors.toList());
+
+        // 4. Create the DTO instance with both sets of data.
+        AgeGroupAnalysisDto dto = new AgeGroupAnalysisDto(aggregatedLabourData, monthlyHousingData);
+
+        return ResponseEntity.ok(dto);
+    }
     
     
 }

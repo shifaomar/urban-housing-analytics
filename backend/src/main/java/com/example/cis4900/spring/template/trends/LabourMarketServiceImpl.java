@@ -1,6 +1,8 @@
 package com.example.cis4900.spring.template.trends;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.example.cis4900.spring.template.trends.dao.LabourMarketDao;
@@ -94,4 +96,28 @@ public class LabourMarketServiceImpl implements LabourMarketService {
         }
         return totalLabourForce > 0 ? (unemployedCount * 100.0) / totalLabourForce : 0.0;
     }
+
+    @Override
+    public Map<Integer, Long> getLabourDataGroupedByAge(String city, String after, String before) {
+        // Map the provided city to its CMA code.
+        Integer cmaCode = getCmaCode(city); // Assuming you already have a method for this.
+
+        // Convert the 'after' and 'before' dates from "YYYY-MM" to composite integers.
+        int afterYM = Integer.parseInt(after.replace("-", ""));
+        int beforeYM = Integer.parseInt(before.replace("-", ""));
+
+        // Call the new DAO method to get aggregated data.
+        List<Object[]> results = labourMarketDao.getAggregatedLabourDataByAgeGroup(cmaCode, afterYM, beforeYM);
+
+        // Transform the result list into a more convenient Map structure.
+        Map<Integer, Long> aggregatedData = new HashMap<>();
+        for (Object[] row : results) {
+            Integer ageGroup = (Integer) row[0];
+            Long count = (Long) row[1];
+            aggregatedData.put(ageGroup, count);
+        }
+
+        return aggregatedData;
+    }
+
 }
