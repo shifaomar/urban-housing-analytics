@@ -11,6 +11,7 @@ import {
   CartesianGrid,
   LineChart,
   Line,
+  BarProps,
 } from "recharts";
 
 interface AgeGroupData {
@@ -90,25 +91,15 @@ const DrillDownModal: React.FC<DrillDownModalProps> = ({
   );
 };
 
-interface CustomBarShapeProps {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  fill: string;
+// Extend Recharts' BarProps to include our payload type and an onBarClick callback.
+interface CustomBarShapeProps extends BarProps {
   payload: AgeGroupData;
-  onBarClick: (payload: AgeGroupData) => void;
+  onBarClick: (data: AgeGroupData) => void;
 }
 
-const CustomBarShape: React.FC<CustomBarShapeProps> = ({
-  x,
-  y,
-  width,
-  height,
-  fill,
-  payload,
-  onBarClick,
-}) => {
+// Define a function to render the custom bar shape.
+const renderCustomBarShape = (props: CustomBarShapeProps): JSX.Element => {
+  const { x, y, width, height, fill, payload, onBarClick } = props;
   return (
     <rect
       x={x}
@@ -150,6 +141,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
       const response = await axios.get<AgeGroupAnalysisResponse>(
         `/api/labour/analysis/age-group?city=${city}&after=${startDate}&before=${endDate}`
       );
+      // Convert labourData object to an array for the bar chart.
       const ageDataArray: AgeGroupData[] = Object.entries(response.data.labourData).map(
         ([ageGroup, count]) => ({
           ageGroup,
@@ -158,6 +150,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
       );
       setAgeData(ageDataArray);
 
+      // Process housingData.
       const housingDataArray: HousingCompletionData[] = response.data.housingData
         .map((record) => {
           const monthStr = String(record.month).padStart(2, "0");
@@ -259,7 +252,10 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     name="Number of Individuals"
                     fill="#8884d8"
                     cursor="pointer"
-                    shape={<CustomBarShape onBarClick={handleAgeBarClick} />}
+                    // Pass the custom shape as a function that renders our CustomBarShape.
+                    shape={(props) =>
+                      renderCustomBarShape({ ...(props as CustomBarShapeProps), onBarClick: handleAgeBarClick })
+                    }
                   />
                 </BarChart>
               </ResponsiveContainer>
