@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDate;
 import java.util.Collections;
-import org.springframework.http.HttpStatus;
+
 
 @ExtendWith(MockitoExtension.class)
 public class BackendUnitTests {
@@ -46,7 +46,7 @@ public class BackendUnitTests {
         when(housingProjectService.addHousingData(any())).thenReturn("Housing Data Saved");
         ResponseEntity<String> response = housingProjectController.addHousingData(mockHousingProject);
         assertAll(
-            () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
+            () -> assertEquals(201, response.getStatusCodeValue()),
             () -> assertEquals("Housing Data Saved", response.getBody())
         );
     }
