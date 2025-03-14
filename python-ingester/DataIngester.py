@@ -78,95 +78,134 @@ class HousingDataIngester:
 
     # ------------------ Existing Transformation Functions ------------------
 
-    def transform_housing_data(self, data):
-        """
-        Transforms the raw housing starts & completions API data into tuples
-        for insertion into the housing_starts_and_completions table.
-        Expected fields:
-          - Year, Month, CMA,
-          - Singles_starts, Semis_starts, Row_starts, Apt_other_starts, Total_starts,
-          - Singles_complete, Semis_complete, Row_complete, Apt_other_complete, Total_complete.
-        """
-        transformed = []
-        for record in data:
-            transformed.append((
-                record.get("Year"),
-                record.get("Month"),
-                record.get("CMA", "Unknown"),
-                self.safe_int(record.get("Singles_starts", 0)),
-                self.safe_int(record.get("Semis_starts", 0)),
-                self.safe_int(record.get("Row_starts", 0)),
-                self.safe_int(record.get("Apt_other_starts", 0)),
-                self.safe_int(record.get("Total_starts", 0)),
-                self.safe_int(record.get("Singles_complete", 0)),
-                self.safe_int(record.get("Semis_complete", 0)),
-                self.safe_int(record.get("Row_complete", 0)),
-                self.safe_int(record.get("Apt_other_complete", 0)),
-                self.safe_int(record.get("Total_complete", 0))
 
-            ))
-        return transformed
+    def generic_transform(self, data, fields, defaults=None):
+    """
+    Generic method to transform data based on specified fields and defaults.
+    """
+    transformed = []
+    defaults = defaults or {}
+    for record in data:
+        transformed.append(tuple(
+            record.get(field, defaults.get(field, 0)) for field in fields
+        ))
+    return transformed
+
+    def transform_housing_data(self, data):
+    fields = [
+        "Year", "Month", "CMA", "Singles_starts", "Semis_starts", "Row_starts",
+        "Apt_other_starts", "Total_starts", "Singles_complete", "Semis_complete",
+        "Row_complete", "Apt_other_complete", "Total_complete"
+    ]
+    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+
+    # def transform_housing_data(self, data):
+    #     """
+    #     Transforms the raw housing starts & completions API data into tuples
+    #     for insertion into the housing_starts_and_completions table.
+    #     Expected fields:
+    #       - Year, Month, CMA,
+    #       - Singles_starts, Semis_starts, Row_starts, Apt_other_starts, Total_starts,
+    #       - Singles_complete, Semis_complete, Row_complete, Apt_other_complete, Total_complete.
+    #     """
+    #     transformed = []
+    #     for record in data:
+    #         transformed.append((
+    #             record.get("Year"),
+    #             record.get("Month"),
+    #             record.get("CMA", "Unknown"),
+    #             self.safe_int(record.get("Singles_starts", 0)),
+    #             self.safe_int(record.get("Semis_starts", 0)),
+    #             self.safe_int(record.get("Row_starts", 0)),
+    #             self.safe_int(record.get("Apt_other_starts", 0)),
+    #             self.safe_int(record.get("Total_starts", 0)),
+    #             self.safe_int(record.get("Singles_complete", 0)),
+    #             self.safe_int(record.get("Semis_complete", 0)),
+    #             self.safe_int(record.get("Row_complete", 0)),
+    #             self.safe_int(record.get("Apt_other_complete", 0)),
+    #             self.safe_int(record.get("Total_complete", 0))
+
+    #         ))
+    #     return transformed
 
     def transform_apartment_starts_data(self, data):
-        """
-        Transforms the raw apartment starts API data into tuples for insertion.
-        Expected fields:
-          - Year, Month, CMA,
-          - Structure_1_5, Units_1_5, Structure_6_19, Units_6_19,
-          - Structure_20_49, Units_20_49, Structure_50_99, Units_50_99,
-          - Structure_100_199, Units_100_199, Structure_200_plus, Units_200_plus,
-          - Total_Structure, Total_Units.
-        """
-        transformed = []
-        for record in data:
-            transformed.append((
-                record.get("Year"),
-                record.get("Month"),
-                record.get("CMA", "Unknown"),
-                record.get("Structure_1_5", 0),
-                record.get("Units_1_5", 0),
-                record.get("Structure_6_19", 0),
-                record.get("Units_6_19", 0),
-                record.get("Structure_20_49", 0),
-                record.get("Units_20_49", 0),
-                record.get("Structure_50_99", 0),
-                record.get("Units_50_99", 0),
-                record.get("Structure_100_199", 0),
-                record.get("Units_100_199", 0),
-                record.get("Structure_200_plus", 0),
-                record.get("Units_200_plus", 0),
-                record.get("Total_Structure", 0),
-                record.get("Total_Units", 0)
-            ))
-        return transformed
+    fields = [
+        "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
+        "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
+        "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
+        "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
+    ]
+    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+
+    # def transform_apartment_starts_data(self, data):
+    #     """
+    #     Transforms the raw apartment starts API data into tuples for insertion.
+    #     Expected fields:
+    #       - Year, Month, CMA,
+    #       - Structure_1_5, Units_1_5, Structure_6_19, Units_6_19,
+    #       - Structure_20_49, Units_20_49, Structure_50_99, Units_50_99,
+    #       - Structure_100_199, Units_100_199, Structure_200_plus, Units_200_plus,
+    #       - Total_Structure, Total_Units.
+    #     """
+    #     transformed = []
+    #     for record in data:
+    #         transformed.append((
+    #             record.get("Year"),
+    #             record.get("Month"),
+    #             record.get("CMA", "Unknown"),
+    #             record.get("Structure_1_5", 0),
+    #             record.get("Units_1_5", 0),
+    #             record.get("Structure_6_19", 0),
+    #             record.get("Units_6_19", 0),
+    #             record.get("Structure_20_49", 0),
+    #             record.get("Units_20_49", 0),
+    #             record.get("Structure_50_99", 0),
+    #             record.get("Units_50_99", 0),
+    #             record.get("Structure_100_199", 0),
+    #             record.get("Units_100_199", 0),
+    #             record.get("Structure_200_plus", 0),
+    #             record.get("Units_200_plus", 0),
+    #             record.get("Total_Structure", 0),
+    #             record.get("Total_Units", 0)
+    #         ))
+    #     return transformed
 
     def transform_apartment_completions_data(self, data):
-        """
-        Transforms the raw apartment completions API data into tuples for insertion.
-        Expected fields are similar to the apartment_starts data.
-        """
-        transformed = []
-        for record in data:
-            transformed.append((
-                record.get("Year"),
-                record.get("Month"),
-                record.get("CMA", "Unknown"),
-                record.get("Structure_1_5", 0),
-                record.get("Units_1_5", 0),
-                record.get("Structure_6_19", 0),
-                record.get("Units_6_19", 0),
-                record.get("Structure_20_49", 0),
-                record.get("Units_20_49", 0),
-                record.get("Structure_50_99", 0),
-                record.get("Units_50_99", 0),
-                record.get("Structure_100_199", 0),
-                record.get("Units_100_199", 0),
-                record.get("Structure_200_plus", 0),
-                record.get("Units_200_plus", 0),
-                record.get("Total_Structure", 0),
-                record.get("Total_Units", 0)
-            ))
-        return transformed
+    fields = [
+        "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
+        "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
+        "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
+        "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
+    ]
+    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+
+    # def transform_apartment_completions_data(self, data):
+    #     """
+    #     Transforms the raw apartment completions API data into tuples for insertion.
+    #     Expected fields are similar to the apartment_starts data.
+    #     """
+    #     transformed = []
+    #     for record in data:
+    #         transformed.append((
+    #             record.get("Year"),
+    #             record.get("Month"),
+    #             record.get("CMA", "Unknown"),
+    #             record.get("Structure_1_5", 0),
+    #             record.get("Units_1_5", 0),
+    #             record.get("Structure_6_19", 0),
+    #             record.get("Units_6_19", 0),
+    #             record.get("Structure_20_49", 0),
+    #             record.get("Units_20_49", 0),
+    #             record.get("Structure_50_99", 0),
+    #             record.get("Units_50_99", 0),
+    #             record.get("Structure_100_199", 0),
+    #             record.get("Units_100_199", 0),
+    #             record.get("Structure_200_plus", 0),
+    #             record.get("Units_200_plus", 0),
+    #             record.get("Total_Structure", 0),
+    #             record.get("Total_Units", 0)
+    #         ))
+    #     return transformed
 
     # ------------------ New Transformation Functions ------------------
 
