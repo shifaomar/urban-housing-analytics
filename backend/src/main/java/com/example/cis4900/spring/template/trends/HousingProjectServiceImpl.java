@@ -178,48 +178,50 @@ public class HousingProjectServiceImpl implements HousingProjectService {
 
 // }
 
-private List<Map<String, Object>> mapStarts(List<HousingStartsAndCompletionsModel> starts) {
-    return starts.stream().map(record -> {
-        Map<String, Object> map = new HashMap<>();
-        map.put("year", record.getYear());
-        map.put("month", record.getMonth());
-        map.put("singlesStarts", record.getSinglesStarts());
-        map.put("semisStarts", record.getSemisStarts());
-        map.put("rowStarts", record.getRowStarts());
-        map.put("aptOtherStarts", record.getAptOtherStarts());
-        map.put("totalStarts", record.getTotalStarts());
-        return map;
-    }).collect(Collectors.toList());
-}
-
-private List<Map<String, Object>> mapCompletions(List<HousingStartsAndCompletionsModel> completions) {
-    return completions.stream().map(record -> {
-        Map<String, Object> map = new HashMap<>();
-        map.put("year", record.getYear());
-        map.put("month", record.getMonth());
-        map.put("singlesComplete", record.getSinglesComplete());
-        map.put("semisComplete", record.getSemisComplete());
-        map.put("rowComplete", record.getRowComplete());
-        map.put("aptOtherComplete", record.getAptOtherComplete());
-        map.put("totalComplete", record.getTotalComplete());
-        return map;
-    }).collect(Collectors.toList());
-}
-
-@Override
-public Map<String, Map<String, List<Map<String, Object>>>> getHousingComparison(List<String> cities, String after, String before) {
-    Map<String, Map<String, List<Map<String, Object>>>> comparison = new HashMap<>();
-    
-    for (String city : cities) {
-        List<HousingStartsAndCompletionsModel> starts = getHousingStarts(city, after, before);
-        List<HousingStartsAndCompletionsModel> completions = getHousingCompletions(city, after, before);
-
-        Map<String, List<Map<String, Object>>> cityData = new HashMap<>();
-        cityData.put("starts", mapStarts(starts));
-        cityData.put("completions", mapCompletions(completions));
-
-        comparison.put(city, cityData);
+    private List<Map<String, Object>> mapStarts(List<HousingStartsAndCompletionsModel> starts) {
+        return starts.stream().map(record -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("year", record.getYear());
+            map.put("month", record.getMonth());
+            map.put("singlesStarts", record.getSinglesStarts());
+            map.put("semisStarts", record.getSemisStarts());
+            map.put("rowStarts", record.getRowStarts());
+            map.put("aptOtherStarts", record.getAptOtherStarts());
+            map.put("totalStarts", record.getTotalStarts());
+            return map;
+        }).collect(Collectors.toList());
     }
 
-    return comparison;
+    private List<Map<String, Object>> mapCompletions(List<HousingStartsAndCompletionsModel> completions) {
+        return completions.stream().map(record -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("year", record.getYear());
+            map.put("month", record.getMonth());
+            map.put("singlesComplete", record.getSinglesComplete());
+            map.put("semisComplete", record.getSemisComplete());
+            map.put("rowComplete", record.getRowComplete());
+            map.put("aptOtherComplete", record.getAptOtherComplete());
+            map.put("totalComplete", record.getTotalComplete());
+            return map;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Map<String, Map<String, List<Map<String, Object>>>> getHousingComparison(List<String> cities, String after, String before) {
+        Map<String, Map<String, List<Map<String, Object>>>> comparison = new HashMap<>();
+        
+        for (String city : cities) {
+            List<HousingStartsAndCompletionsModel> starts = getHousingStarts(city, after, before);
+            List<HousingStartsAndCompletionsModel> completions = getHousingCompletions(city, after, before);
+
+            Map<String, List<Map<String, Object>>> cityData = new HashMap<>();
+            cityData.put("starts", mapStarts(starts));
+            cityData.put("completions", mapCompletions(completions));
+
+            comparison.put(city, cityData);
+        }
+
+        return comparison;
+    }
+
 }
