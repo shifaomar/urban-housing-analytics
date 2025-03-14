@@ -51,6 +51,11 @@ const App: React.FC = () => {
       <HousingDataChart />
       <YearlyHousingStarts />
       <ApartmentStartsScatter />
+
+      
+      {/* New Age Group Analysis Dashboard */}
+      <AgeGroupAnalysisDashboard />
+
     </div>
   );
 };
