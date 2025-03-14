@@ -2,6 +2,7 @@ import React from "react";
 import HousingDataChart from "./components/HousingDataChart";
 import YearlyHousingStarts from "./components/YearlyHousingStarts";
 import ApartmentStartsScatter from "./components/ApartmentStartsScatter";
+import AgeGroupAnalysisDashboard from "./components/AgeGroupAnalysisDashboard";
 
 const App: React.FC = () => {
   return (
@@ -15,7 +16,6 @@ const App: React.FC = () => {
         padding: 0,
       }}
     >
-      {/* Title */}
       <header
         style={{
           backgroundColor: "#8b4513",
@@ -27,7 +27,6 @@ const App: React.FC = () => {
         <h1>Project Pitch</h1>
       </header>
 
-      {/* Introduction */}
       <section
         style={{
           backgroundColor: "#fff",
@@ -48,15 +47,13 @@ const App: React.FC = () => {
         <p>Stay tuned for what’s to come!</p>
       </section>
 
-      {/* Housing Data Chart (Existing) */}
+      {/* Existing components */}
       <HousingDataChart />
-
-      {/* Yearly Housing Starts (Existing) */}
       <YearlyHousingStarts />
-
-      {/* Scatter Plot for Apartment Starts vs. Unemployment (Existing) */}
       <ApartmentStartsScatter />
 
+      {/* New Age Group Analysis Dashboard */}
+      <AgeGroupAnalysisDashboard />
     </div>
   );
 };
