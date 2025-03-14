@@ -80,9 +80,9 @@ class HousingDataIngester:
 
 
     def generic_transform(self, data, fields, defaults=None):
-    """
-    Generic method to transform data based on specified fields and defaults.
-    """
+        """
+        Generic method to transform data based on specified fields and defaults.
+        """
         transformed = []
         defaults = defaults or {}
         for record in data:
