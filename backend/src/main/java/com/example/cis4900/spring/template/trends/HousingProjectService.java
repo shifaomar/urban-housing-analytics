@@ -14,7 +14,6 @@ public interface HousingProjectService {
     public String deleteAllHousingData();
     public String deleteHousingData(Integer id);
     public Iterable<HousingProjectModel> findCompletedUnits(Integer unitsCompleted);
-    // public Long getTotalStarts();
 
     public Long getTotalHousingProjects();
 
