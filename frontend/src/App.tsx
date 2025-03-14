@@ -18,7 +18,7 @@ const App: React.FC = () => {
       {/* Title */}
       <header
         style={{
-          backgroundColor: "#8b4513",
+          backgroundColor: "#e8b0d9",
           color: "white",
           textAlign: "center",
           padding: "1em 0",
@@ -56,7 +56,6 @@ const App: React.FC = () => {
 
       {/* Scatter Plot for Apartment Starts vs. Unemployment (Existing) */}
       <ApartmentStartsScatter />
-
     </div>
   );
 };
