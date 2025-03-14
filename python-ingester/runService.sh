@@ -7,7 +7,8 @@ if [ "$DATA_SERVICE" = "MOCK" ]; then
     echo "Running MockDataHousing.py"
     echo "Running MockDataLabour.py"
     
-    /usr/local/bin/python MockData.py
+    /usr/local/bin/python MockDataHousing.py
+    /usr/local/bin/python MockDataLabour.py
 else
     echo "Running DataIngester.py"
     /usr/local/bin/python DataIngester.py
