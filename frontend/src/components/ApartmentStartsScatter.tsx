@@ -73,7 +73,9 @@ const ApartmentStartsScatter: React.FC = () => {
 
   return (
     <div style={{ margin: "2em auto", width: "80%", textAlign: "center" }}>
-      <h2>Apartment Starts vs. Unemployment Ratio</h2>
+      <h2>
+        Apartment Starts vs. Unemployment Ratio for {startDate} to {endDate}
+      </h2>
       {/* Custom Time Range Filter */}
       <form onSubmit={handleFilterSubmit} style={{ marginBottom: "1em" }}>
         <label>

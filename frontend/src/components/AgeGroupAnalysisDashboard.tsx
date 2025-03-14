@@ -228,10 +228,22 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     dataKey="count"
                     name="Number of Individuals"
                     fill="#8884d8"
-                    onClick={handleAgeBarClick}
                     cursor="pointer"
+                    shape={(props) => {
+                    const { x, y, width, height, fill, payload } = props;
+                    return (
+                    <rect
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    fill={fill}
+                    onClick={() => handleAgeBarClick(payload)}
                     data-testid="age-bar"
-                  />
+                    />
+                    );
+                    }}
+                    />
                 </BarChart>
               </ResponsiveContainer>
             )}
