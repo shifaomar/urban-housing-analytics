@@ -89,15 +89,15 @@ const DrillDownModal: React.FC<DrillDownModalProps> = ({
       </div>
     </div>
   );
-};
+}
 
-// Extend Recharts' BarProps to include our payload type and an onBarClick callback.
+// Extend Recharts' BarProps with our custom payload type and an onBarClick callback.
 interface CustomBarShapeProps extends BarProps {
   payload: AgeGroupData;
   onBarClick: (data: AgeGroupData) => void;
 }
 
-// Define a function to render the custom bar shape.
+// Render the custom bar shape.
 const renderCustomBarShape = (props: CustomBarShapeProps): JSX.Element => {
   const { x, y, width, height, fill, payload, onBarClick } = props;
   return (
@@ -114,18 +114,18 @@ const renderCustomBarShape = (props: CustomBarShapeProps): JSX.Element => {
 };
 
 const AgeGroupAnalysisDashboard: React.FC = () => {
-  // Filter states for city and time range
+  // Filter states for city and time range.
   const [city, setCity] = useState("Hamilton");
   const [startDate, setStartDate] = useState("2024-01");
   const [endDate, setEndDate] = useState("2024-12");
 
-  // Data states for the two panels
+  // Data states for the two panels.
   const [ageData, setAgeData] = useState<AgeGroupData[]>([]);
   const [housingData, setHousingData] = useState<HousingCompletionData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Drill-down modal state
+  // Drill-down modal state.
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedAgeGroup, setSelectedAgeGroup] = useState<string>("");
   const [selectedCount, setSelectedCount] = useState<number>(0);
@@ -252,9 +252,11 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     name="Number of Individuals"
                     fill="#8884d8"
                     cursor="pointer"
-                    // Pass the custom shape as a function that renders our CustomBarShape.
-                    shape={(props) =>
-                      renderCustomBarShape({ ...(props as CustomBarShapeProps), onBarClick: handleAgeBarClick })
+                    shape={(props: unknown): JSX.Element =>
+                      renderCustomBarShape({
+                        ...(props as CustomBarShapeProps),
+                        onBarClick: handleAgeBarClick,
+                      })
                     }
                   />
                 </BarChart>
