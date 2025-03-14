@@ -90,7 +90,6 @@ const DrillDownModal: React.FC<DrillDownModalProps> = ({
   );
 };
 
-// Define interface for custom bar shape props
 interface CustomBarShapeProps {
   x: number;
   y: number;
@@ -98,7 +97,30 @@ interface CustomBarShapeProps {
   height: number;
   fill: string;
   payload: AgeGroupData;
+  onBarClick: (payload: AgeGroupData) => void;
 }
+
+const CustomBarShape: React.FC<CustomBarShapeProps> = ({
+  x,
+  y,
+  width,
+  height,
+  fill,
+  payload,
+  onBarClick,
+}) => {
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      fill={fill}
+      onClick={() => onBarClick(payload)}
+      data-testid="age-bar"
+    />
+  );
+};
 
 const AgeGroupAnalysisDashboard: React.FC = () => {
   // Filter states for city and time range
@@ -125,11 +147,9 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
     setError(null);
     setLoading(true);
     try {
-      // Call the combined endpoint.
       const response = await axios.get<AgeGroupAnalysisResponse>(
         `/api/labour/analysis/age-group?city=${city}&after=${startDate}&before=${endDate}`
       );
-      // Convert labourData object to an array for the bar chart.
       const ageDataArray: AgeGroupData[] = Object.entries(response.data.labourData).map(
         ([ageGroup, count]) => ({
           ageGroup,
@@ -138,7 +158,6 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
       );
       setAgeData(ageDataArray);
 
-      // Process housingData.
       const housingDataArray: HousingCompletionData[] = response.data.housingData
         .map((record) => {
           const monthStr = String(record.month).padStart(2, "0");
@@ -166,7 +185,6 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
     fetchDashboardData();
   };
 
-  // When a bar is clicked, open the drill-down modal.
   const handleAgeBarClick = (data: AgeGroupData) => {
     setSelectedAgeGroup(data.ageGroup);
     setSelectedCount(data.count);
@@ -177,13 +195,11 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
     setModalOpen(false);
   };
 
-  // Calculate total labour force from the age data.
   const totalLabourForce = ageData.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div style={{ margin: "2em auto", width: "90%", textAlign: "center" }}>
       <h2>Age Group Analysis and Housing Demand Dashboard</h2>
-      {/* Filter Controls */}
       <form onSubmit={handleApplyFilter} style={{ marginBottom: "1em" }}>
         <label>
           City:{" "}
@@ -223,7 +239,6 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
         <p>Loading dashboard data...</p>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "2em", justifyContent: "center" }}>
-          {/* Panel 1: Bar Chart for Age Group Distribution */}
           <div style={{ flex: "1 1 400px", minWidth: "300px", height: "400px" }}>
             <h3>Age Group Distribution</h3>
             {ageData.length === 0 ? (
@@ -244,27 +259,12 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     name="Number of Individuals"
                     fill="#8884d8"
                     cursor="pointer"
-                    // Use "any" for the parameter and cast internally to CustomBarShapeProps.
-                    shape={(props: any): JSX.Element => {
-                      const { x, y, width, height, fill, payload } = props as CustomBarShapeProps;
-                      return (
-                        <rect
-                          x={x}
-                          y={y}
-                          width={width}
-                          height={height}
-                          fill={fill}
-                          onClick={() => handleAgeBarClick(payload)}
-                          data-testid="age-bar"
-                        />
-                      );
-                    }}
+                    shape={<CustomBarShape onBarClick={handleAgeBarClick} />}
                   />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </div>
-          {/* Panel 2: Line Chart for Monthly Housing Completions */}
           <div style={{ flex: "1 1 400px", minWidth: "300px", height: "400px" }}>
             <h3>Monthly Housing Completions</h3>
             {housingData.length === 0 ? (
@@ -292,7 +292,6 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
           </div>
         </div>
       )}
-      {/* Drill-Down Modal */}
       <DrillDownModal
         isOpen={modalOpen}
         ageGroup={selectedAgeGroup}
