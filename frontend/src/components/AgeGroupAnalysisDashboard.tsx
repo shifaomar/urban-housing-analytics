@@ -24,7 +24,7 @@ interface HousingCompletionData {
 }
 
 interface AgeGroupAnalysisResponse {
-  labourData: { [key: string]: number };  // e.g., { "1": 853, "2": 898, ... }
+  labourData: { [key: string]: number };
   housingData: Array<{
     year: number;
     month: number;
@@ -32,7 +32,6 @@ interface AgeGroupAnalysisResponse {
   }>;
 }
 
-// Drill-down modal props and component
 interface DrillDownModalProps {
   isOpen: boolean;
   ageGroup: string;
@@ -41,9 +40,16 @@ interface DrillDownModalProps {
   onClose: () => void;
 }
 
-const DrillDownModal: React.FC<DrillDownModalProps> = ({ isOpen, ageGroup, count, totalCount, onClose }) => {
+const DrillDownModal: React.FC<DrillDownModalProps> = ({
+  isOpen,
+  ageGroup,
+  count,
+  totalCount,
+  onClose,
+}) => {
   if (!isOpen) return null;
-  const percentage = totalCount > 0 ? ((count / totalCount) * 100).toFixed(2) : "0.00";
+  const percentage =
+    totalCount > 0 ? ((count / totalCount) * 100).toFixed(2) : "0.00";
   return (
     <div
       style={{
@@ -78,12 +84,21 @@ const DrillDownModal: React.FC<DrillDownModalProps> = ({ isOpen, ageGroup, count
         <p>
           <strong>Percentage of Total Labour Force:</strong> {percentage}%
         </p>
-        {/* Additional drill-down information or charts can be added here */}
         <button onClick={onClose}>Close</button>
       </div>
     </div>
   );
 };
+
+// Define interface for custom bar shape props
+interface CustomBarShapeProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string;
+  payload: AgeGroupData;
+}
 
 const AgeGroupAnalysisDashboard: React.FC = () => {
   // Filter states for city and time range
@@ -110,7 +125,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
     setError(null);
     setLoading(true);
     try {
-      // Call the combined endpoint in the LabourMarketController.
+      // Call the combined endpoint.
       const response = await axios.get<AgeGroupAnalysisResponse>(
         `/api/labour/analysis/age-group?city=${city}&after=${startDate}&before=${endDate}`
       );
@@ -123,9 +138,9 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
       );
       setAgeData(ageDataArray);
 
-      // Process housingData: convert to "YYYY-MM" string and use completions as totalComplete.
+      // Process housingData.
       const housingDataArray: HousingCompletionData[] = response.data.housingData
-        .map(record => {
+        .map((record) => {
           const monthStr = String(record.month).padStart(2, "0");
           return {
             month: `${record.year}-${monthStr}`,
@@ -162,7 +177,7 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
     setModalOpen(false);
   };
 
-  // Calculate total labour force from the age data for drill-down percentages.
+  // Calculate total labour force from the age data.
   const totalLabourForce = ageData.reduce((sum, item) => sum + item.count, 0);
 
   return (
@@ -229,21 +244,21 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     name="Number of Individuals"
                     fill="#8884d8"
                     cursor="pointer"
-                    shape={(props) => {
-                    const { x, y, width, height, fill, payload } = props;
-                    return (
-                    <rect
-                    x={x}
-                    y={y}
-                    width={width}
-                    height={height}
-                    fill={fill}
-                    onClick={() => handleAgeBarClick(payload)}
-                    data-testid="age-bar"
-                    />
-                    );
+                    shape={(props: CustomBarShapeProps): JSX.Element => {
+                      const { x, y, width, height, fill, payload } = props;
+                      return (
+                        <rect
+                          x={x}
+                          y={y}
+                          width={width}
+                          height={height}
+                          fill={fill}
+                          onClick={() => handleAgeBarClick(payload)}
+                          data-testid="age-bar"
+                        />
+                      );
                     }}
-                    />
+                  />
                 </BarChart>
               </ResponsiveContainer>
             )}
