@@ -45,7 +45,7 @@ public class BackendUnitTests {
         when(housingProjectService.addHousingData(any())).thenReturn("Housing Data Saved");
         ResponseEntity<String> response = housingProjectController.addHousingData(mockHousingProject);
         assertAll(
-            () -> assertEquals(201, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
             () -> assertEquals("Housing Data Saved", response.getBody())
         );
     }
