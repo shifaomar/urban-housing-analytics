@@ -244,8 +244,9 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
                     name="Number of Individuals"
                     fill="#8884d8"
                     cursor="pointer"
-                    shape={(props: CustomBarShapeProps): JSX.Element => {
-                      const { x, y, width, height, fill, payload } = props;
+                    // Use "any" for the parameter and cast internally to CustomBarShapeProps.
+                    shape={(props: any): JSX.Element => {
+                      const { x, y, width, height, fill, payload } = props as CustomBarShapeProps;
                       return (
                         <rect
                           x={x}
