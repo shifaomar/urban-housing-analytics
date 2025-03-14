@@ -83,21 +83,21 @@ class HousingDataIngester:
     """
     Generic method to transform data based on specified fields and defaults.
     """
-    transformed = []
-    defaults = defaults or {}
-    for record in data:
-        transformed.append(tuple(
-            record.get(field, defaults.get(field, 0)) for field in fields
-        ))
-    return transformed
+        transformed = []
+        defaults = defaults or {}
+        for record in data:
+            transformed.append(tuple(
+                record.get(field, defaults.get(field, 0)) for field in fields
+            ))
+        return transformed
 
     def transform_housing_data(self, data):
-    fields = [
-        "Year", "Month", "CMA", "Singles_starts", "Semis_starts", "Row_starts",
-        "Apt_other_starts", "Total_starts", "Singles_complete", "Semis_complete",
-        "Row_complete", "Apt_other_complete", "Total_complete"
-    ]
-    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+        fields = [
+            "Year", "Month", "CMA", "Singles_starts", "Semis_starts", "Row_starts",
+            "Apt_other_starts", "Total_starts", "Singles_complete", "Semis_complete",
+            "Row_complete", "Apt_other_complete", "Total_complete"
+        ]
+        return self.generic_transform(data, fields, {"CMA": "Unknown"})
 
     # def transform_housing_data(self, data):
     #     """
@@ -129,13 +129,13 @@ class HousingDataIngester:
     #     return transformed
 
     def transform_apartment_starts_data(self, data):
-    fields = [
-        "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
-        "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
-        "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
-        "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
-    ]
-    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+        fields = [
+            "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
+            "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
+            "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
+            "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
+        ]
+        return self.generic_transform(data, fields, {"CMA": "Unknown"})
 
     # def transform_apartment_starts_data(self, data):
     #     """
@@ -171,13 +171,13 @@ class HousingDataIngester:
     #     return transformed
 
     def transform_apartment_completions_data(self, data):
-    fields = [
-        "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
-        "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
-        "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
-        "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
-    ]
-    return self.generic_transform(data, fields, {"CMA": "Unknown"})
+        fields = [
+            "Year", "Month", "CMA", "Structure_1_5", "Units_1_5",
+            "Structure_6_19", "Units_6_19", "Structure_20_49", "Units_20_49",
+            "Structure_50_99", "Units_50_99", "Structure_100_199", "Units_100_199",
+            "Structure_200_plus", "Units_200_plus", "Total_Structure", "Total_Units"
+        ]
+        return self.generic_transform(data, fields, {"CMA": "Unknown"})
 
     # def transform_apartment_completions_data(self, data):
     #     """
