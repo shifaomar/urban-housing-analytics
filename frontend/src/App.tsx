@@ -18,8 +18,8 @@ const App: React.FC = () => {
       {/* Title */}
       <header
         style={{
-          backgroundColor: "#e8b0d9",
-          color: "white",
+          backgroundColor: "#fedde9",
+          color: "#2a2426",
           textAlign: "center",
           padding: "1em 0",
         }}
