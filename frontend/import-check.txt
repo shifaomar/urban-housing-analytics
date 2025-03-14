@@ -1,0 +1,8 @@
+./src/index.tsx:3:import './index.css';
+./src/tests/HousingDataChart.test.tsx:1:import { render, screen } from "@testing-library/react";
+./src/tests/setupTests.ts:1:// import "@testing-library/jest-dom";
+./src/tests/setupTests.ts:18:import '@testing-library/jest-dom';
+./src/tests/ApartmentStartsScatter.test.tsx:4:import { render, screen, waitFor } from "@testing-library/react";
+./src/components/ApartmentStartsScatter.tsx:3:import {
+./src/components/HousingDataChart.tsx:3:import {
+./src/components/YearlyHousingStarts.tsx:3:import {
