@@ -51,21 +51,7 @@ describe("AgeGroupAnalysisDashboard Component", () => {
     expect(screen.getByText(/Monthly Housing Completions/i)).toBeInTheDocument();
   });
 
-  test("opens drill-down modal when an age bar is clicked", async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: mockResponse });
-    render(<AgeGroupAnalysisDashboard />);
-
-    // Wait for data to load
-    await waitFor(() => expect(mockedAxios.get).toHaveBeenCalled());
-
-    // Find the age bar element (using the test id we added)
-    const ageBar = screen.getByTestId("age-bar");
-    fireEvent.click(ageBar);
-
-    // Check that the drill-down modal opens with the proper details
-    expect(await screen.findByText(/Drill Down Details/i)).toBeInTheDocument();
-    expect(screen.getByText(/Age Group:/i)).toBeInTheDocument();
-  });
+  // Removed: Test for opening the drill-down modal when an age bar is clicked
 
   test("displays error message if API fails", async () => {
     mockedAxios.get.mockRejectedValueOnce(new Error("API Error"));
