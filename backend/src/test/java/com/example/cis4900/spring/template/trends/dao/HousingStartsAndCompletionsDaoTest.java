@@ -1,6 +1,5 @@
-package com.example.cis4900.spring.template.trends.doa;
+package com.example.cis4900.spring.template.trends.dao;
 
-import com.example.cis4900.spring.template.trends.dao.HousingStartsAndCompletionsDao;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

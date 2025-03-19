@@ -3,7 +3,7 @@ package com.example.cis4900.spring.template.controllers;
 import com.example.cis4900.spring.template.trends.HousingProjectService;
 import com.example.cis4900.spring.template.trends.LabourMarketService;
 import com.example.cis4900.spring.template.trends.dto.AgeGroupAnalysisDto;
-import com.example.cis4900.spring.template.trends.dto.CmaHeatmapDto;
+// import com.example.cis4900.spring.template.trends.dto.CmaHeatmapDto;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 import com.example.cis4900.spring.template.trends.models.LabourMarketModel;
 import com.example.cis4900.spring.template.trends.models.ScatterDataModel;
@@ -24,13 +24,11 @@ public class LabourMarketController {
 
     private final LabourMarketService labourService;
     private final HousingProjectService housingService;
-    private final HousingProjectService cmaHeatmapService;
 
     @Autowired 
     public LabourMarketController(LabourMarketService labourService, HousingProjectService housingService) {
         this.labourService = labourService;
         this.housingService = housingService;
-        this.cmaHeatmapService = cmaHeatmapService;
     }
 
     // Endpoint: GET /api/labour/unemployment/{city}?after=YYYY-MM&before=YYYY-MM  <-------------------------- used to fetch the raw data for unemployment 
@@ -124,40 +122,40 @@ public class LabourMarketController {
             return ResponseEntity.badRequest().build();
         }
     }
-    //Userstory 8
-    @GetMapping("/cma-heatmap")
-    public ResponseEntity<CmaHeatmapDto> getCmaHeatmap(
-        @RequestParam String city,
-        @RequestParam String after,  // Format: YYYY-MM
-        @RequestParam String before  // Format: YYYY-MM
-    ) {
-        try {
-            // Get the raw employment data as List<Object[]>
-            List<Object[]> employmentDataRaw = cmaHeatmapService.getEmploymentData(city, after, before);
 
-            // Map the raw data to List<MonthlyEmploymentData>
-            List<CmaHeatmapDto.MonthlyEmploymentData> employmentData = employmentDataRaw.stream()
-                .map(data -> new CmaHeatmapDto.MonthlyEmploymentData(
-                    (Integer) data[0],   // Year
-                    (Integer) data[1],   // Month
-                    BigDecimal avgHourlyEarnings = null;
-                    if (data[2] instanceof Number) {
-                        avgHourlyEarnings = new BigDecimal(((Number) data[2]).toString());
-                    } else if (data[2] instanceof String) {
-                        avgHourlyEarnings = new BigDecimal((String) data[2]);
-                    }
-                ))
-                .collect(Collectors.toList());
+    // //Userstory 8
+    // @GetMapping("/cma-heatmap")
+    // public ResponseEntity<CmaHeatmapDto> getCmaHeatmap(
+    //     @RequestParam Integer city,
+    //     @RequestParam Integer after,  // Format: YYYY-MM
+    //     @RequestParam Integer before  // Format: YYYY-MM
+    // ) {
+    //     try {
+    //         // Get the raw employment data as List<LabourMarketModel>
+    //         List<LabourMarketModel> employmentDataRaw = labourService.getEmploymentData(city, after, before);
 
-            // Get the housing data as List<MonthlyHousingData> (no change to this part)
-            List<CmaHeatmapDto.MonthlyHousingData> housingData = cmaHeatmapService.getHousingCompletions(city, after, before);
+    //         // Map the raw data to List<MonthlyEmploymentData>
+    //         List<CmaHeatmapDto.MonthlyEmploymentData> employmentData = employmentDataRaw.stream()
+    //             .map(data -> new CmaHeatmapDto.MonthlyEmploymentData(
+    //                 (Integer) data[0],   // Year
+    //                 (Integer) data[1],   // Month
+    //                 BigDecimal avgHourlyEarnings = null;
+    //                 if (data[2] instanceof Number) {
+    //                     avgHourlyEarnings = new BigDecimal(((Number) data[2]).toString());
+    //                 } else if (data[2] instanceof String) {
+    //                     avgHourlyEarnings = new BigDecimal((String) data[2]);
+    //                 }
+    //             )).collect(Collectors.toList());
 
-            // Create the DTO and return it
-            CmaHeatmapDto dto = new CmaHeatmapDto(employmentData, housingData);
-            return ResponseEntity.ok(dto);
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
-    }
+    //         // Get the housing data as List<MonthlyHousingData> (no change to this part)
+    //         List<CmaHeatmapDto.MonthlyHousingData> housingData = cmaHeatmapService.getHousingCompletions(city, after, before);
+
+    //         // Create the DTO and return it
+    //         CmaHeatmapDto dto = new CmaHeatmapDto(employmentData, housingData);
+    //         return ResponseEntity.ok(dto);
+    //     } catch (IllegalArgumentException ex) {
+    //         return ResponseEntity.badRequest().build();
+    //     }
+    // }
    
 }

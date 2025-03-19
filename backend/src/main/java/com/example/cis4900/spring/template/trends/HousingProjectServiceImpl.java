@@ -239,11 +239,7 @@ public class HousingProjectServiceImpl implements HousingProjectService {
     //     return list;
     // }
 
-    @Override
-    public List<Object[]> getEmploymentData(String cma, String after, String before) {
-        // Assuming a DAO method exists to fetch employment data.
-        return employmentDao.getEmploymentDataByCma(cma, after, before);
-    }
+    
 
 
 }

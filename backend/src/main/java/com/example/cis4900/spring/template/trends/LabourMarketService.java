@@ -15,4 +15,6 @@ public interface LabourMarketService {
     // User Story 6
     Map<Integer, Long> getLabourDataGroupedByAge(String city, String after, String before);
 
+    // List<LabourMarketModel> getEmploymentData(Integer cma, Integer after, Integer before);
+
 }
