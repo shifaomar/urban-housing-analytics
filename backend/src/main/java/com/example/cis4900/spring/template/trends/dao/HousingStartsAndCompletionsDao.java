@@ -32,26 +32,5 @@ public interface HousingStartsAndCompletionsDao extends JpaRepository<HousingSta
     List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@Param("cma") String cma, @Param("dwellingType") String dwellingType);
 
 
-    @Query("SELECT h FROM HousingStartsAndCompletionsModel h " +
-           "WHERE h.cma = :cma " +
-           "AND (h.year * 100 + h.month) BETWEEN :afterYM AND :beforeYM")
-    List<HousingStartsAndCompletionsModel> getHousingCompletionsInRange(
-            @Param("cma") String cma,
-            @Param("afterYM") Integer afterYM,
-            @Param("beforeYM") Integer beforeYM);
-
-    /* ✅ Fetch Average Hourly Earnings within a Date Range */
-    @Query("SELECT l.surveyYear AS year, l.surveyMonth AS month, AVG(l.hourlyEarnings) AS avgHourlyEarnings " +
-           "FROM LabourMarketModel l " +
-           "WHERE l.cma = :cma " +
-           "AND (l.surveyYear * 100 + l.surveyMonth) BETWEEN :afterYM AND :beforeYM " +
-           "GROUP BY l.surveyYear, l.surveyMonth " +
-           "ORDER BY l.surveyYear DESC, l.surveyMonth DESC")
-    List<Object[]> getAverageHourlyEarningsInRange(
-            @Param("cma") String cma,
-            @Param("afterYM") Integer afterYM,
-            @Param("beforeYM") Integer beforeYM);
-    
-
 }
 
