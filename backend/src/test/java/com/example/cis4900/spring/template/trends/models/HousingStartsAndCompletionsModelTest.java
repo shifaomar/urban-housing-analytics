@@ -39,7 +39,7 @@ class HousingStartsAndCompletionsModelTest {
     }
     
     @Test
-    public void testParameterizedConstructor() {
+    void testParameterizedConstructor() {
         HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel(
             2022, 6, "SampleCity", 11, 21, 31, 41, 51, 61, 71, 81, 91, 101
         );
