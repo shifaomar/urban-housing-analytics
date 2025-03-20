@@ -51,7 +51,7 @@ services:  # Defines the services that make up the application
       - DB_DATABASE=template_db  # The name of the database to use
       - DB_USER=root  # The username for the database
       - DB_PASSWORD=pwd  # The password for the database
-      - API_KEY=qPLs3AEYG23ZEQFGHiI2hwtFAHTF226dF8RZb25mkS2HPjKirSgpYg
+      - API_KEY=4OjNE7mEaCtk3pWwYA_1UtWXzWzfWc2U0BBCsFvwQAWfyL2Tqt5lFg
     depends_on:
       - database  # Ensures MySQL service is started before the Python service
     networks:
