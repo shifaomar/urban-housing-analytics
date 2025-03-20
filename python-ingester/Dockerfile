@@ -47,6 +47,6 @@ RUN crontab /etc/cron.d/ingester-cron
 
 # command to make cron run the script 
 # CMD ["sh", "-c", "cron -f & tail -f /var/log/cron.log"]
-# CMD ["cron", "-f"]
-CMD ["/usr/local/bin/python", "DataIngester.py"]
+CMD ["cron", "-f"]
+# CMD ["/usr/local/bin/python", "DataIngester.py"]
 
