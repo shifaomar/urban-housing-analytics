@@ -3,10 +3,10 @@ package com.example.cis4900.spring.template.trends.models;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
-public class HousingStartsAndCompletionsModelTest {
+class HousingStartsAndCompletionsModelTest {
 
     @Test
-    public void testNoArgsConstructorAndSetters() {
+    void testNoArgsConstructorAndSetters() {
         HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel();
         
         model.setYear(2021);
