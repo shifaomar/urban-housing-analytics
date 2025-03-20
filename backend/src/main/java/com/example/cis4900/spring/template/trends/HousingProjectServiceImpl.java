@@ -224,4 +224,22 @@ public class HousingProjectServiceImpl implements HousingProjectService {
         return comparison;
     }
 
+    // @Override 
+    // public List<HousingStartsAndCompletionsModel> getHousingCompletions(String cma, String after, String before) {
+    //     List<HousingStartsAndCompletionsModel> list = startsCompletionsDao.getHousingCompletionsByCma(cma);
+
+    //     if (after != null && before != null) {
+    //         int afterInt = Integer.parseInt(after.replace("-", ""));
+    //         int beforeInt = Integer.parseInt(before.replace("-", ""));
+    //         list = list.stream().filter(record -> {
+    //             int recordYM = record.getYear() * 100 + record.getMonth();
+    //             return recordYM >= afterInt && recordYM <= beforeInt;
+    //         }).collect(Collectors.toList());
+    //     }
+    //     return list;
+    // }
+
+    
+
+
 }

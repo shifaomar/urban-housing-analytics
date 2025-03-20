@@ -10,10 +10,10 @@ import java.util.List;
 @Repository
 public interface LabourMarketDao extends JpaRepository<LabourMarketModel, Integer> {
 
-    @Query("SELECT l FROM LabourMarketModel l " +
+       @Query("SELECT l FROM LabourMarketModel l " +
            "WHERE l.cma = :cma " +
            "AND (l.surveyYear * 100 + l.surveyMonth) BETWEEN :afterYM AND :beforeYM")
-    List<LabourMarketModel> getUnemploymentDataInRange(@Param("cma") Integer cma,
+       List<LabourMarketModel> getUnemploymentDataInRange(@Param("cma") Integer cma,
                                                          @Param("afterYM") Integer afterYM,
                                                          @Param("beforeYM") Integer beforeYM);
 
