@@ -12,8 +12,13 @@ import com.example.cis4900.spring.template.trends.models.LabourMarketModel;
 @Service
 public class LabourMarketServiceImpl implements LabourMarketService {
 
+    private final LabourMarketDao labourMarketDao;
+
     @Autowired
-    private LabourMarketDao labourMarketDao;
+    public LabourMarketServiceImpl(LabourMarketDao labourMarketDao) {
+        this.labourMarketDao = labourMarketDao;
+    }
+
 
     @Override
     public List<LabourMarketModel> getUnemploymentData(String city, String after, String before) {
@@ -120,12 +125,5 @@ public class LabourMarketServiceImpl implements LabourMarketService {
         return aggregatedData;
     }
 
-    // @Override
-    // public List<LabourMarketModel> getEmploymentData(Integer cma, Integer after, Integer before) {
-    //     // Assuming a DAO method exists to fetch employment data.
-    //     return labourMarketDao.getUnemploymentDataInRange(cma, after, before);
-
-    //     // getAverageHourlyEarningsInRange
-    // }
 
 }
