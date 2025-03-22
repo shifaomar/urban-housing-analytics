@@ -5,7 +5,7 @@ FROM python:3.11-slim
 WORKDIR /usr/app/
 
 # Install necessary system dependencies
-RUN apt-get update && apt-get install -y cron
+RUN apt-get update && apt-get install -y cron && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 # Copy the requirements file into the container
 COPY requirements.txt .
@@ -36,14 +36,11 @@ COPY DataIngester.py .
 # run the script every 24 hours.
 COPY ingester-cron /etc/cron.d/ingester-cron
 
-# Convert Windows-style CRLF line endings to Unix-style LF
-RUN sed -i 's/\r$//' /etc/cron.d/ingester-cron
+# Convert Windows-style CRLF line endings to Unix-style LF, Give execution rights on the cron job, Apply cron job
+RUN sed -i 's/\r$//' /etc/cron.d/ingester-cron \
+ && chmod 664 /etc/cron.d/ingester-cron \
+ && crontab /etc/cron.d/ingester-cron
 
-# Give execution rights on the cron job
-RUN chmod 0644 /etc/cron.d/ingester-cron
-
-# Apply cron job
-RUN crontab /etc/cron.d/ingester-cron
 
 # command to make cron run the script 
 # CMD ["sh", "-c", "cron -f & tail -f /var/log/cron.log"]
