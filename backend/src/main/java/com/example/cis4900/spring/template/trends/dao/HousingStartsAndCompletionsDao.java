@@ -3,7 +3,6 @@ package com.example.cis4900.spring.template.trends.dao;
 import com.example.cis4900.spring.template.trends.models.HousingStartsAndCompletionsModel;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-// import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
