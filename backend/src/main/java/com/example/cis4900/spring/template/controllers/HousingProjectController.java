@@ -94,8 +94,7 @@ public class HousingProjectController {
     @GetMapping("/starts/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma,@RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before) 
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma, after, before);
-        return results;
+        return service.getHousingStarts(cma, after, before);
     }
 
     // curl -v "http://localhost:3000/api/housings/completions/Toronto?after=2024-01&before=2024-12"
@@ -103,8 +102,7 @@ public class HousingProjectController {
     @GetMapping("/completions/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before)
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma, after, before);
-        return results;
+        return service.getHousingCompletions(cma, after, before);
     }
 
 
