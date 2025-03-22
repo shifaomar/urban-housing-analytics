@@ -112,16 +112,14 @@ public class HousingProjectController {
     @GetMapping("/starts/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
-        List<HousingStartsAndCompletionsModel> results = service.getHousingStartsDwellingType(cma, dwellingType);
-        return results;
+        return service.getHousingStartsDwellingType(cma, dwellingType);
     }
 
     // curl -v "http://localhost:3000/api/housings/completions/Toronto/singles"
     @GetMapping("/completions/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
-        List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
-        return results;
+        return service.getHousingCompletionsDwellingType(cma, dwellingType);
     }
 
     // user story 4 endpoints 
