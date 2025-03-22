@@ -15,6 +15,7 @@ import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDate;
 import java.util.Collections;
+import org.springframework.http.HttpStatus;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -46,7 +47,7 @@ public class BackendUnitTests {
         when(housingProjectService.addHousingData(any())).thenReturn("Housing Data Saved");
         ResponseEntity<String> response = housingProjectController.addHousingData(mockHousingProject);
         assertAll(
-            () -> assertEquals(201, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
             () -> assertEquals("Housing Data Saved", response.getBody())
         );
     }
@@ -56,7 +57,7 @@ public class BackendUnitTests {
         when(housingProjectService.updateHousingData(any())).thenReturn("Housing Data Updated");
         ResponseEntity<String> response = housingProjectController.updateHousingData(mockHousingProject);
         assertAll(
-            () -> assertEquals(201, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
             () -> assertEquals("Housing Data Updated", response.getBody())
         );
     }
@@ -66,7 +67,7 @@ public class BackendUnitTests {
         when(housingProjectService.deleteAllHousingData()).thenReturn("All entries deleted");
         ResponseEntity<String> response = housingProjectController.deleteAllHousingData();
         assertAll(
-            () -> assertEquals(202, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.ACCEPTED, response.getStatusCode()),
             () -> assertEquals("All entries deleted", response.getBody())
         );
     }
@@ -76,7 +77,7 @@ public class BackendUnitTests {
         when(housingProjectService.deleteHousingData(anyInt())).thenReturn("1 Deleted");
         ResponseEntity<String> response = housingProjectController.deleteHousingData(1);
         assertAll(
-            () -> assertEquals(202, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.ACCEPTED, response.getStatusCode()),
             () -> assertEquals("1 Deleted", response.getBody())
         );
     }
@@ -86,7 +87,7 @@ public class BackendUnitTests {
         when(housingProjectService.getTotalHousingProjects()).thenReturn(10L);
         ResponseEntity<Long> response = housingProjectController.getTotalHousingProjects();
         assertAll(
-            () -> assertEquals(200, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
             () -> assertEquals(10L, response.getBody())
         );
     }
@@ -96,7 +97,7 @@ public class BackendUnitTests {
         when(housingProjectService.findCompletedUnits(anyInt())).thenReturn(Collections.emptyList());
         ResponseEntity<Iterable<HousingProjectModel>> response = housingProjectController.getTotalStarts(10);
         assertAll(
-            () -> assertEquals(200, response.getStatusCodeValue()),
+            () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
             () -> assertNotNull(response.getBody())
         );
     }
