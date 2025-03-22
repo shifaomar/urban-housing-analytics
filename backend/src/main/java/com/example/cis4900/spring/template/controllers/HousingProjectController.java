@@ -18,13 +18,9 @@ import java.util.List;
 @RequestMapping("/api/housings")
 public class HousingProjectController {
 
-    @Autowired
-    private HousingProjectService service;
+    private final HousingProjectService service;
 
-
-    @Autowired
-    HousingProjectController(HousingProjectService service)
-    {
+    public HousingProjectController(HousingProjectService service) {
         this.service = service;
     }
 
