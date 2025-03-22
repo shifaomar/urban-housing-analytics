@@ -203,7 +203,7 @@ public class HousingProjectServiceImpl implements HousingProjectService {
             map.put("aptOtherComplete", record.getAptOtherComplete());
             map.put("totalComplete", record.getTotalComplete());
             return map;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 
     @Override
