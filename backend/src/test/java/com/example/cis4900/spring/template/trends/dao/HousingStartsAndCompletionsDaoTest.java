@@ -23,13 +23,13 @@ public class HousingStartsAndCompletionsDaoTest {
 
     @Test
     public void testGetHousingStartsByCma() {
-        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
-        record.setYear(2024);
-        record.setMonth(1);
-        record.setCma("Toronto");
-        record.setSinglesStarts(500);
+        HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel();
+        model.setYear(2024);
+        model.setMonth(1);
+        model.setCma("Toronto");
+        model.setSinglesStarts(500);
 
-        dao.save(record);
+        dao.save(model);
 
         List<HousingStartsAndCompletionsModel> results = dao.getHousingStartsByCma("Toronto");
 
@@ -39,13 +39,13 @@ public class HousingStartsAndCompletionsDaoTest {
 
     @Test
     public void testGetHousingCompletionsByCma() {
-        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
-        record.setYear(2024);
-        record.setMonth(1);
-        record.setCma("Toronto");
-        record.setSinglesStarts(500);
+        HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel();
+        model.setYear(2024);
+        model.setMonth(1);
+        model.setCma("Toronto");
+        model.setSinglesStarts(500);
 
-        dao.save(record);
+        dao.save(model);
 
         List<HousingStartsAndCompletionsModel> results = dao.getHousingCompletionsByCma("Toronto");
 
@@ -56,12 +56,12 @@ public class HousingStartsAndCompletionsDaoTest {
 
     @Test
     public void testGetHousingStartsByCmaAndDwellingType() {
-        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
-        record.setYear(2024);
-        record.setMonth(2);
-        record.setCma("Toronto");
-        record.setSinglesStarts(100); 
-        dao.save(record);
+        HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel();
+        model.setYear(2024);
+        model.setMonth(2);
+        model.setCma("Toronto");
+        model.setSinglesStarts(100); 
+        dao.save(model);
 
         List<HousingStartsAndCompletionsModel> results = dao.getHousingStartsByCmaAndDwellingType("Toronto", "singles");
 
@@ -72,13 +72,13 @@ public class HousingStartsAndCompletionsDaoTest {
     @Test
     public void testGetHousingCompletionsByCmaAndDwellingType() {
 
-        HousingStartsAndCompletionsModel record = new HousingStartsAndCompletionsModel();
-        record.setYear(2024);
-        record.setMonth(3);
-        record.setCma("Toronto");
-        record.setSinglesComplete(80);  
+        HousingStartsAndCompletionsModel model = new HousingStartsAndCompletionsModel();
+        model.setYear(2024);
+        model.setMonth(3);
+        model.setCma("Toronto");
+        model.setSinglesComplete(80);  
 
-        dao.save(record);
+        dao.save(model);
 
         List<HousingStartsAndCompletionsModel> results = dao.getHousingCompletionsByCmaAndDwellingType("Toronto", "singles");
 
