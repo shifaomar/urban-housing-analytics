@@ -1,61 +1,76 @@
-import React from "react";
+// App.tsx
+import React, { useState } from "react";
 import HousingDataChart from "./components/HousingDataChart";
 import YearlyHousingStarts from "./components/YearlyHousingStarts";
 import ApartmentStartsScatter from "./components/ApartmentStartsScatter";
 import AgeGroupAnalysisDashboard from "./components/AgeGroupAnalysisDashboard";
+import Navbar from "./components/Navbar";
 
 const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState("about");
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case "overview":
+        return <HousingDataChart />;
+      case "yearly":
+        return <YearlyHousingStarts />;
+      case "apartment":
+        return <ApartmentStartsScatter />;
+      case "age":
+        return <AgeGroupAnalysisDashboard />;
+      case "about":
+        return (
+          <div style={{ maxWidth: "800px", margin: "0 auto", textAlign: "left" }}>
+            <h2>About This Project</h2>
+            <p>
+              This interactive dashboard analyzes urban housing demand and development
+              trends in the GTA. It leverages recent data to visualize
+              key housing metrics, including starts, completions, labour demographics,
+              and correlations with unemployment.
+            </p>
+            <p>
+              Users can explore each major dataset through dedicated charts for deeper
+              insight into the shifting housing landscape.
+            </p>
+<img
+  src="https://cdn-res.keymedia.com/cms/images/us/074/0343_638715107091426997.png"
+  alt="Housing Graphic"
+  style={{
+    display: "block",
+    margin: "2em auto",
+    width: "100%",
+    maxWidth: "800px",
+    padding: "1em",
+    borderRadius: "8px",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+  }}
+/>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div
-      className="App"
-      style={{
-        fontFamily: "Arial, sans-serif",
-        backgroundColor: "#f4f4f4",
-        color: "#333",
-        margin: 0,
-        padding: 0,
-      }}
-    >
+    <div className="App" style={{ fontFamily: "Arial, sans-serif" }}>
       <header
         style={{
-          backgroundColor: "#fedde9",
-          color: "#2a2426",
+          backgroundColor: "#1e293b",
+          color: "white",
+          padding: "1rem",
           textAlign: "center",
-          padding: "1em 0",
         }}
       >
-        <h1>Project Pitch</h1>
+        <h1 style={{ color: "white" }}>Urban Housing Insights Dashboard</h1>
       </header>
 
-      <section
-        style={{
-          backgroundColor: "#fff",
-          margin: "1em auto",
-          padding: "1em",
-          borderRadius: "8px",
-          maxWidth: "800px",
-          boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
-          textAlign: "center",
-        }}
-      >
-        <h2>Welcome to Our Project</h2>
-        <p>
-          This project will analyze the urban housing demand in Hamilton versus
-          Toronto, examining demographic needs and comparing them with building
-          starts and completions.
-        </p>
-        <p>Stay tuned for what’s to come!</p>
-      </section>
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      {/* Existing components */}
-      <HousingDataChart />
-      <YearlyHousingStarts />
-      <ApartmentStartsScatter />
-
-      
-      {/* New Age Group Analysis Dashboard */}
-      <AgeGroupAnalysisDashboard />
-
+      <main style={{ padding: "2rem", backgroundColor: "#f8fafc" }}>
+        {renderTabContent()}
+      </main>
     </div>
   );
 };
