@@ -20,9 +20,9 @@ public class CmaHeatMapController {
     /**
      * GET /api/cma-heatmap
      * Query parameters:
+     *  - cma: CMA filter (e.g., "Toronto" or "Hamilton").
      *  - after: starting date in YYYY-MM format.
      *  - before: ending date in YYYY-MM format.
-     *  - cma: CMA filter (e.g., "Toronto" or "Hamilton").
      *
      * Returns a composite DTO containing aggregated monthly housing and employment data.
      */

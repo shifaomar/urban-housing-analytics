@@ -3,6 +3,7 @@ import HousingDataChart from "./components/HousingDataChart";
 import YearlyHousingStarts from "./components/YearlyHousingStarts";
 import ApartmentStartsScatter from "./components/ApartmentStartsScatter";
 import AgeGroupAnalysisDashboard from "./components/AgeGroupAnalysisDashboard";
+import CMAHeatmap from "./components/CMAHeatmap"; // Import the new heatmap component
 
 const App: React.FC = () => {
   return (
@@ -52,6 +53,9 @@ const App: React.FC = () => {
       <YearlyHousingStarts />
       <ApartmentStartsScatter />
 
+      {/* New CMA Heatmap Component */}
+      <CMAHeatmap /> {/* Add heatmap here */}
+      
       {/* New Age Group Analysis Dashboard */}
       <AgeGroupAnalysisDashboard />
     </div>
