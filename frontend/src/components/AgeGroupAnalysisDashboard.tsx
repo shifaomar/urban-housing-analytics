@@ -98,7 +98,7 @@ interface CustomBarShapeProps extends BarProps {
 }
 
 // Render the custom bar shape.
-const renderCustomBarShape = (props: CustomBarShapeProps): JSX.Element => {
+export const renderCustomBarShape = (props: CustomBarShapeProps): JSX.Element => {
   const { x, y, width, height, fill, payload, onBarClick } = props;
   return (
     <rect

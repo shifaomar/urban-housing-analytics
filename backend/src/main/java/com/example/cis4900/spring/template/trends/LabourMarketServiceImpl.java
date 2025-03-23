@@ -49,7 +49,7 @@ public class LabourMarketServiceImpl implements LabourMarketService {
     }
     
     // Helper method to map city name to CMA code
-    private Integer getCmaCode(String cityName) {
+    public Integer getCmaCode(String cityName) {
         // Note: adjust these values as appropriate for your data.
         switch(cityName.toLowerCase()) {
             case "toronto": return 4;

@@ -136,6 +136,7 @@ class DataIngester:
             conn.commit()
         except Exception as e:
             print(f"Employment data DB error: {e}")
+            raise
         finally:
             if conn:
                 conn.close()
