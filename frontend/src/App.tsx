@@ -18,8 +18,8 @@ const App: React.FC = () => {
     >
       <header
         style={{
-          backgroundColor: "#8b4513",
-          color: "white",
+          backgroundColor: "#fedde9",
+          color: "#2a2426",
           textAlign: "center",
           padding: "1em 0",
         }}
@@ -52,8 +52,10 @@ const App: React.FC = () => {
       <YearlyHousingStarts />
       <ApartmentStartsScatter />
 
+      
       {/* New Age Group Analysis Dashboard */}
       <AgeGroupAnalysisDashboard />
+
     </div>
   );
 };
