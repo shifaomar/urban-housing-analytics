@@ -5,6 +5,23 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import { renderCustomBarShape } from "../components/AgeGroupAnalysisDashboard";
 
+// Define an interface for any object props
+interface BarProps {
+  onBarClick?: (data: { ageGroup: string; count: number }) => void;
+  [key: string]: unknown;
+}
+
+interface CustomBarShapeProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string;
+  payload: { ageGroup: string; count: number };
+  onBarClick: (data: { ageGroup: string; count: number }) => void;
+  dataKey: string; // Added required property
+}
+
 // --- Global axios mock ---
 jest.mock("axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -23,7 +40,7 @@ jest.mock("recharts", () => ({
   Legend: () => <div>Legend</div>,
   Line: () => <div>Line</div>,
   // Our Bar override renders a clickable div with data-testid="age-bar".
-  Bar: (props: any) => (
+  Bar: (props: BarProps) => (
     <div
       data-testid="age-bar"
       onClick={() => props.onBarClick?.({ ageGroup: "1", count: 853 })}
@@ -137,9 +154,9 @@ describe("AgeGroupAnalysisDashboard Component (Standard)", () => {
   });
 });
 
-// -----------------------------------------------------
+//
 // Additional Tests for Render and Shape Logic
-// -----------------------------------------------------
+//
 describe("AgeGroupAnalysisDashboard - Render and Shape Logic", () => {
   test("renders dashboard and loads API data successfully", async () => {
     mockedAxios.get.mockResolvedValueOnce({ data: mockResponse });
@@ -156,7 +173,7 @@ describe("AgeGroupAnalysisDashboard - Render and Shape Logic", () => {
   test("renders the custom bar shape and handles click", () => {
     // Create a mock click handler.
     const handleBarClick = jest.fn();
-    // Directly render the custom bar shape.
+    // Directly render the custom bar shape using the proper type.
     render(
       renderCustomBarShape({
         x: 0,
@@ -166,7 +183,8 @@ describe("AgeGroupAnalysisDashboard - Render and Shape Logic", () => {
         fill: "#8884d8",
         payload: { ageGroup: "1", count: 853 },
         onBarClick: handleBarClick,
-      } as any)
+        dataKey: "count", // Provide the required dataKey property
+      } as CustomBarShapeProps)
     );
     const ageBar = screen.getByTestId("age-bar");
     fireEvent.click(ageBar);
