@@ -108,6 +108,9 @@ test-python:
 integration_tests:
   stage: integration
   script:
+    - echo "Debug: Current directory = $CI_PROJECT_DIR"
+    - ls -la
+    - ls -la $CI_PROJECT_DIR
     - echo "Making integrationTests.sh executable"
     - chmod +x integrationTests.sh
     - echo "Running integration tests..."
