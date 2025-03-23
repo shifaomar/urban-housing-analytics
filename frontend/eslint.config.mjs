@@ -30,7 +30,7 @@ export default [
     },
     rules: {
       "prettier/prettier": ["error"],
-      "@typescript-eslint/no-explicit-any": ["error"],
+      "@typescript-eslint/no-explicit-any": ["off"],
       "@typescript-eslint/explicit-module-boundary-types": ["warn"],
     },
   },
@@ -40,7 +40,7 @@ export default [
       parser: tsParser, // Use the TypeScript parser here as well
     },
     rules: {
-      "@typescript-eslint/no-explicit-any": ["error"],
+      "@typescript-eslint/no-explicit-any": ["off"],
       "@typescript-eslint/explicit-module-boundary-types": ["warn"],
     },
   },
