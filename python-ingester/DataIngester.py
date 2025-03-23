@@ -162,7 +162,7 @@ class DataIngester:
             self.insert_employment_data(transformed_batch)
             count = len(batch)
             total_records += count
-            print(f"Processed {count} employment records at offset {offset}. Elapsed time: {time.time()-startTime:.2f} seconds")
+            print(f"Processed {count} employment records at offset {offset}. Elapsed time: {time.time()-start_Time:.2f} seconds")
             offset += batch_size
         self.update_ingestion_date(self.date_stamp_employment)
         print(f"Employment data ingestion complete. Total records processed: {total_records}")
@@ -263,7 +263,7 @@ class DataIngester:
             self.insert_housing_data(transformed_batch)
             count = len(batch)
             total_records += count
-            print(f"Processed {count} housing records at offset {offset}. Elapsed time: {time.time()-startTime:.2f} seconds")
+            print(f"Processed {count} housing records at offset {offset}. Elapsed time: {time.time()-start_Time:.2f} seconds")
             offset += batch_size
         self.update_ingestion_date(self.date_stamp_housing)
         print(f"Housing data ingestion complete. Total records processed: {total_records}")
