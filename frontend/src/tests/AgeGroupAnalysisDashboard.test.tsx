@@ -109,16 +109,18 @@ describe("AgeGroupAnalysisDashboard Component (Standard)", () => {
   });
 
   test("displays loading state before data is fetched", async () => {
-    let resolveFetch: (value?: unknown) => void;
-    const fetchPromise = new Promise((resolve) => (resolveFetch = resolve));
-    mockedAxios.get.mockReturnValueOnce(fetchPromise as any);
+    let resolveFetch!: (value: { data: typeof mockResponse }) => void;
+    const fetchPromise = new Promise<{ data: typeof mockResponse }>((resolve) => {
+      resolveFetch = resolve;
+    });
+    mockedAxios.get.mockReturnValueOnce(fetchPromise);
     render(<AgeGroupAnalysisDashboard />);
     expect(screen.getByText(/Loading dashboard data.../i)).toBeInTheDocument();
-    resolveFetch!({ data: mockResponse });
+    resolveFetch({ data: mockResponse });
     await waitFor(() => expect(mockedAxios.get).toHaveBeenCalled());
     expect(screen.queryByText(/Loading dashboard data.../i)).toBeNull();
   });
-
+  
   test("displays fallback messages when API returns empty data", async () => {
     const emptyResponse = { labourData: {}, housingData: [] };
     mockedAxios.get.mockResolvedValueOnce({ data: emptyResponse });
