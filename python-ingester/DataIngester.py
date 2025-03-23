@@ -136,6 +136,7 @@ class DataIngester:
             conn.commit()
         except Exception as e:
             print(f"Employment data DB error: {e}")
+            raise
         finally:
             if conn:
                 conn.close()
@@ -152,7 +153,7 @@ class DataIngester:
         offset = 0
         batch_size = 5000
         total_records = 0
-        startTime = time.time()
+        start_time = time.time()
         while True:
             batch = self.fetch_employment_data_offset(offset)
             if not batch or len(batch) == 0:
@@ -161,7 +162,7 @@ class DataIngester:
             self.insert_employment_data(transformed_batch)
             count = len(batch)
             total_records += count
-            print(f"Processed {count} employment records at offset {offset}. Elapsed time: {time.time()-startTime:.2f} seconds")
+            print(f"Processed {count} employment records at offset {offset}. Elapsed time: {time.time()-start_time:.2f} seconds")
             offset += batch_size
         self.update_ingestion_date(self.date_stamp_employment)
         print(f"Employment data ingestion complete. Total records processed: {total_records}")
@@ -253,7 +254,7 @@ class DataIngester:
         offset = 0
         batch_size = 5000
         total_records = 0
-        startTime = time.time()
+        start_time = time.time()
         while True:
             batch = self.fetch_housing_data_offset(offset)
             if not batch or len(batch) == 0:
@@ -262,7 +263,7 @@ class DataIngester:
             self.insert_housing_data(transformed_batch)
             count = len(batch)
             total_records += count
-            print(f"Processed {count} housing records at offset {offset}. Elapsed time: {time.time()-startTime:.2f} seconds")
+            print(f"Processed {count} housing records at offset {offset}. Elapsed time: {time.time()-start_time:.2f} seconds")
             offset += batch_size
         self.update_ingestion_date(self.date_stamp_housing)
         print(f"Housing data ingestion complete. Total records processed: {total_records}")

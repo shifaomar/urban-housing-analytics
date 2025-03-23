@@ -20,14 +20,14 @@ public class CmaHeatMapController {
     /**
      * GET /api/cma-heatmap
      * Query parameters:
+     *  - cma: CMA filter (e.g., "Toronto" or "Hamilton").
      *  - after: starting date in YYYY-MM format.
      *  - before: ending date in YYYY-MM format.
-     *  - cma: CMA filter (e.g., "Toronto" or "Hamilton").
      *
      * Returns a composite DTO containing aggregated monthly housing and employment data.
      */
     // the wildcard[ ? ] return type allows for a flexible return type. Meaning it can return an error or a CmaHeatMapDto type 
-    @GetMapping("/cma-heatmap")
+    @GetMapping("/cma-line-chart")
     public ResponseEntity<?> getCmaHeatmapData(
             @RequestParam String cma,
             @RequestParam String after,

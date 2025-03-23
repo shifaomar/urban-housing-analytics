@@ -11,6 +11,7 @@ public interface LabourMarketService {
     List<LabourMarketModel> getUnemploymentData(String city, String after, String before);
     Integer aggregateStarts(List<HousingStartsAndCompletionsModel> startsData);
     Double calculateUnemploymentRate(List<LabourMarketModel> labourData);
+    Integer getCmaCode(String cityName);
 
     // User Story 6
     Map<Integer, Long> getLabourDataGroupedByAge(String city, String after, String before);
