@@ -90,8 +90,7 @@ public class HousingProjectController {
     @GetMapping("/starts/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCma(@PathVariable String cma,@RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before) 
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingStarts(cma, after, before);
-        return results;
+        return service.getHousingStarts(cma, after, before);
     }
 
     // curl -v "http://localhost:3000/api/housings/completions/Toronto?after=2024-01&before=2024-12"
@@ -99,8 +98,7 @@ public class HousingProjectController {
     @GetMapping("/completions/{cma}")
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCma(@PathVariable String cma, @RequestParam(name = "after", required = false) String after, @RequestParam(name = "before", required = false) String before)
     {
-        List<HousingStartsAndCompletionsModel> results =  service.getHousingCompletions(cma, after, before);
-        return results;
+        return service.getHousingCompletions(cma, after, before);
     }
 
 
@@ -110,16 +108,14 @@ public class HousingProjectController {
     @GetMapping("/starts/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingStartsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
-        List<HousingStartsAndCompletionsModel> results = service.getHousingStartsDwellingType(cma, dwellingType);
-        return results;
+        return service.getHousingStartsDwellingType(cma, dwellingType);
     }
 
     // curl -v "http://localhost:3000/api/housings/completions/Toronto/singles"
     @GetMapping("/completions/{cma}/{dwellingType}") 
     public List<HousingStartsAndCompletionsModel> getHousingCompletionsByCmaAndDwellingType(@PathVariable String cma, @PathVariable String dwellingType)
     {
-        List<HousingStartsAndCompletionsModel> results = service.getHousingCompletionsDwellingType(cma, dwellingType);
-        return results;
+        return service.getHousingCompletionsDwellingType(cma, dwellingType);
     }
 
     // user story 4 endpoints 
