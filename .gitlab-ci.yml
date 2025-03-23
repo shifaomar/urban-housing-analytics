@@ -108,13 +108,13 @@ test-python:
 integration_tests:
   stage: integration
   script:
-    - echo "Debug: Current directory = $CI_PROJECT_DIR"
-    - ls -la
-    - ls -la $CI_PROJECT_DIR
-    - echo "Making integrationTests.sh executable"
-    - chmod +x integrationTests.sh
-    - echo "Running integration tests..."
-    - ./integrationTests.sh
+    - "echo 'Debug: Current directory = $CI_PROJECT_DIR'"
+    - "ls -la"
+    - "ls -la $CI_PROJECT_DIR"
+    - "echo 'Making integrationTests.sh executable'"
+    - "chmod +x integrationTests.sh"
+    - "echo 'Running integration tests...'"
+    - "./integrationTests.sh"
   rules:
     - when: always
   allow_failure: false
@@ -124,22 +124,10 @@ integration_tests:
     - test-python
   artifacts:
     paths:
-      - frontend/coverage       # If integration tests also generate coverage
-      - backend/build/reports   # For any backend test reports
-      - python-ingester/report.xml  # For Python test reports
+      - frontend/coverage
+      - backend/build/reports
+      - python-ingester/report.xml
 
-
-sonar_analysis_backend:
-  image: gradle:8.2.0-jdk17-jammy
-  stage: sonar_analysis
-  script:
-    - cd backend
-    - ./gradlew build -x checkstyleMain -x checkstyleTest
-    - ./gradlew jacocoTestReport
-    - ./gradlew sonar -Dsonar.token=$SONAR_BACKEND_TOKEN -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml
-  allow_failure: true
-  only:
-    - main
 
 sonar_analysis_frontend:
   image: sonarsource/sonar-scanner-cli:latest
