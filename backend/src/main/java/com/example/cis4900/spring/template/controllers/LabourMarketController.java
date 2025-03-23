@@ -122,40 +122,5 @@ public class LabourMarketController {
             return ResponseEntity.badRequest().build();
         }
     }
-
-    // //Userstory 8
-    // @GetMapping("/cma-heatmap")
-    // public ResponseEntity<CmaHeatmapDto> getCmaHeatmap(
-    //     @RequestParam Integer city,
-    //     @RequestParam Integer after,  // Format: YYYY-MM
-    //     @RequestParam Integer before  // Format: YYYY-MM
-    // ) {
-    //     try {
-    //         // Get the raw employment data as List<LabourMarketModel>
-    //         List<LabourMarketModel> employmentDataRaw = labourService.getEmploymentData(city, after, before);
-
-    //         // Map the raw data to List<MonthlyEmploymentData>
-    //         List<CmaHeatmapDto.MonthlyEmploymentData> employmentData = employmentDataRaw.stream()
-    //             .map(data -> new CmaHeatmapDto.MonthlyEmploymentData(
-    //                 (Integer) data[0],   // Year
-    //                 (Integer) data[1],   // Month
-    //                 BigDecimal avgHourlyEarnings = null;
-    //                 if (data[2] instanceof Number) {
-    //                     avgHourlyEarnings = new BigDecimal(((Number) data[2]).toString());
-    //                 } else if (data[2] instanceof String) {
-    //                     avgHourlyEarnings = new BigDecimal((String) data[2]);
-    //                 }
-    //             )).collect(Collectors.toList());
-
-    //         // Get the housing data as List<MonthlyHousingData> (no change to this part)
-    //         List<CmaHeatmapDto.MonthlyHousingData> housingData = cmaHeatmapService.getHousingCompletions(city, after, before);
-
-    //         // Create the DTO and return it
-    //         CmaHeatmapDto dto = new CmaHeatmapDto(employmentData, housingData);
-    //         return ResponseEntity.ok(dto);
-    //     } catch (IllegalArgumentException ex) {
-    //         return ResponseEntity.badRequest().build();
-    //     }
-    // }
    
 }
