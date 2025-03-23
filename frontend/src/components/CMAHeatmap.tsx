@@ -18,10 +18,26 @@ interface HeatmapData {
   avgHourlyEarnings: number;
 }
 
+interface HousingEntry {
+  year: number;
+  month: number;
+  totalCompletions: number;
+}
+
+interface EmploymentEntry {
+  year: number;
+  month: number;
+  avgHourlyEarnings: number;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: HeatmapData }>;
+}
+
 // Custom Tooltip Component
-const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
+const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
   if (active && payload && payload.length) {
-    // Merged data is available in payload[0].payload
     const data = payload[0].payload;
     return (
       <div
@@ -61,17 +77,17 @@ const CMAHeatmap: React.FC = () => {
           before: filters.endDate,
         },
       });
-  
+
       console.log("Response data:", response.data);
-  
+
       if (response.data && response.data.housingData && response.data.employmentData) {
-        const housingData = response.data.housingData;
-        const employmentData = response.data.employmentData;
-  
+        const housingData: HousingEntry[] = response.data.housingData;
+        const employmentData: EmploymentEntry[] = response.data.employmentData;
+
         // Merge housing and employment data by matching year and month.
-        const formattedData = housingData.map((housingEntry: any) => {
-          const matchingEmployment = employmentData.find((emp: any) =>
-            emp.year === housingEntry.year && emp.month === housingEntry.month
+        const formattedData = housingData.map((housingEntry) => {
+          const matchingEmployment = employmentData.find(
+            (emp) => emp.year === housingEntry.year && emp.month === housingEntry.month
           );
           return {
             cma: filters.cma,
@@ -81,7 +97,7 @@ const CMAHeatmap: React.FC = () => {
             avgHourlyEarnings: matchingEmployment ? matchingEmployment.avgHourlyEarnings : 0,
           };
         });
-  
+
         setData(formattedData);
         setLoading(false);
       } else {
@@ -94,7 +110,7 @@ const CMAHeatmap: React.FC = () => {
       setLoading(false);
     }
   };
-  
+
   useEffect(() => {
     fetchData();
   }, [filters]);
@@ -143,7 +159,7 @@ const CMAHeatmap: React.FC = () => {
           <YAxis yAxisId="right" orientation="right" />
           <Tooltip content={<CustomTooltip />} />
           <Legend />
-          
+
           {/* Housing Completions Line */}
           <Line
             yAxisId="left"

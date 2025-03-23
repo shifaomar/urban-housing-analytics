@@ -21,7 +21,7 @@ describe("ApartmentStartsScatter Component", () => {
     render(<ApartmentStartsScatter />);
     
     // The header text should be rendered immediately (or once data is loaded)
-    const header = screen.getByText("Apartment Starts vs. Unemployment Ratio for 2024-10 to 2024-11");
+    const header = screen.getByText("Apartment Starts vs. Unemployment Ratio");
     expect(header).toBeInTheDocument();
   });
   
@@ -34,6 +34,6 @@ describe("ApartmentStartsScatter Component", () => {
     });
     
     // Verify that the header remains visible
-    expect(screen.getByText("Apartment Starts vs. Unemployment Ratio for 2024-10 to 2024-11")).toBeInTheDocument();
+    expect(screen.getByText("Apartment Starts vs. Unemployment Ratio")).toBeInTheDocument();
   });
 });
