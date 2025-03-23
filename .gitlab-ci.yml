@@ -10,6 +10,7 @@ stages:
   - build
   - lint
   - test
+  - integration
   - sonar_analysis
 
 build-backend:
@@ -102,6 +103,28 @@ test-python:
   rules:
     - when: always
   allow_failure: false
+
+
+integration_tests:
+  stage: integration
+  script:
+    - echo "Making integrationTests.sh executable"
+    - chmod +x integrationTests.sh
+    - echo "Running integration tests..."
+    - ./integrationTests.sh
+  rules:
+    - when: always
+  allow_failure: false
+  needs:
+    - test-frontend
+    - test-backend
+    - test-python
+  artifacts:
+    paths:
+      - frontend/coverage       # If integration tests also generate coverage
+      - backend/build/reports   # For any backend test reports
+      - python-ingester/report.xml  # For Python test reports
+
 
 sonar_analysis_backend:
   image: gradle:8.2.0-jdk17-jammy
