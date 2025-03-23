@@ -153,7 +153,7 @@ class DataIngester:
         offset = 0
         batch_size = 5000
         total_records = 0
-        startTime = time.time()
+        start_Time = time.time()
         while True:
             batch = self.fetch_employment_data_offset(offset)
             if not batch or len(batch) == 0:
@@ -254,7 +254,7 @@ class DataIngester:
         offset = 0
         batch_size = 5000
         total_records = 0
-        startTime = time.time()
+        start_Time = time.time()
         while True:
             batch = self.fetch_housing_data_offset(offset)
             if not batch or len(batch) == 0:
