@@ -114,7 +114,7 @@ integration_tests:
     - "echo 'Making integrationTests.sh executable'"
     - "chmod +x integrationTests.sh"
     - "echo 'Running integration tests...'"
-    - "./integrationTests.sh"
+    - ./integrationTests.sh
   rules:
     - when: always
   allow_failure: false
