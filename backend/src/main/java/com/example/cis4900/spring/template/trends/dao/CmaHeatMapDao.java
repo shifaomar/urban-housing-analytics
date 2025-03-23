@@ -26,13 +26,13 @@ public interface CmaHeatMapDao extends JpaRepository<HousingStartsAndCompletions
      * @param beforeYM upper bound of the date range (inclusive), in YYYYMM integer format
      * @return a list of MonthlyHousingDataDto objects
      */
-    @Query("SELECT new com.example.cis4900.spring.template.trends.dto.heatmap.MonthlyHousingDataDto(h.year, h.month, SUM(h.totalComplete)) " +
+       @Query("SELECT new com.example.cis4900.spring.template.trends.dto.heatmap.MonthlyHousingDataDto(h.year, h.month, SUM(h.totalComplete)) " +
            "FROM HousingStartsAndCompletionsModel h " +
            "WHERE h.cma = :cma " +
            "AND (h.year * 100 + h.month) BETWEEN :afterYM AND :beforeYM " +
            "GROUP BY h.year, h.month " +
            "ORDER BY h.year, h.month")
-    List<MonthlyHousingDataDto> getAggregatedHousingData(
+       List<MonthlyHousingDataDto> getAggregatedHousingData(
             @Param("cma") String cma,
             @Param("afterYM") Integer afterYM,
             @Param("beforeYM") Integer beforeYM);
@@ -45,14 +45,16 @@ public interface CmaHeatMapDao extends JpaRepository<HousingStartsAndCompletions
      * @param beforeYM upper bound of the date range (inclusive), in YYYYMM integer format
      * @return a list of MonthlyEmploymentDataDto objects
      */
-    @Query("SELECT new com.example.cis4900.spring.template.trends.dto.heatmap.MonthlyEmploymentDataDto(l.surveyYear, l.surveyMonth, AVG(l.hourlyEarnings)) " +
-           "FROM LabourMarketModel l " +
-           "WHERE l.cma = :cmaInt " +
-           "AND (l.surveyYear * 100 + l.surveyMonth) BETWEEN :afterYM AND :beforeYM " +
-           "GROUP BY l.surveyYear, l.surveyMonth " +
-           "ORDER BY l.surveyYear, l.surveyMonth")
-    List<MonthlyEmploymentDataDto> getAggregatedEmploymentData(
-            @Param("cmaInt") Integer cmaInt,
-            @Param("afterYM") Integer afterYM,
-            @Param("beforeYM") Integer beforeYM);
+       @Query("SELECT new com.example.cis4900.spring.template.trends.dto.heatmap.MonthlyEmploymentDataDto(" +
+              "l.surveyYear, l.surveyMonth, AVG(l.hourlyEarnings) / 100) " +
+              "FROM LabourMarketModel l " +
+              "WHERE l.cma = :cmaInt " +
+              "AND (l.surveyYear * 100 + l.surveyMonth) BETWEEN :afterYM AND :beforeYM " +
+              "GROUP BY l.surveyYear, l.surveyMonth " +
+              "ORDER BY l.surveyYear, l.surveyMonth")
+       List<MonthlyEmploymentDataDto> getAggregatedEmploymentData(
+        @Param("cmaInt") Integer cmaInt,
+        @Param("afterYM") Integer afterYM,
+        @Param("beforeYM") Integer beforeYM);
+
 }
