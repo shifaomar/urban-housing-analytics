@@ -20,6 +20,6 @@ describe("CMAHeatmap Component", () => {
     render(<CMAHeatmap />);
 
     // Assert the heatmap title is rendered
-    expect(screen.getByText("Interactive CMA Housing Heatmap")).toBeInTheDocument();
+    expect(screen.getByText("Interactive Dual Axis Chart")).toBeInTheDocument();
   });
 });
