@@ -4,6 +4,7 @@ import HousingDataChart from "./components/HousingDataChart";
 import YearlyHousingStarts from "./components/YearlyHousingStarts";
 import ApartmentStartsScatter from "./components/ApartmentStartsScatter";
 import AgeGroupAnalysisDashboard from "./components/AgeGroupAnalysisDashboard";
+import CMAHeatmap from "./components/CMAHeatmap";
 import Navbar from "./components/Navbar";
 
 const App: React.FC = () => {
@@ -19,6 +20,8 @@ const App: React.FC = () => {
         return <ApartmentStartsScatter />;
       case "age":
         return <AgeGroupAnalysisDashboard />;
+      case "heatmap":
+        return <CMAHeatmap/>
       case "about":
         return (
           <div style={{ maxWidth: "800px", margin: "0 auto", textAlign: "left" }}>

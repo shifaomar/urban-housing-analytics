@@ -12,6 +12,7 @@ const tabs = [
   { id: "yearly", label: "Yearly Starts & Completions" },
   { id: "apartment", label: "Apartment vs Unemployment" },
   { id: "age", label: "Age Group Dashboard" },
+  { id: "heatmap", label: "Dual-Axis Chart" },
 ];
 
 const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {

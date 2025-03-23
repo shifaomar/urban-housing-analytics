@@ -121,7 +121,7 @@ const CMAHeatmap: React.FC = () => {
 
   return (
     <div style={{ margin: "2em auto", width: "80%", textAlign: "center" }}>
-      <h2>Interactive CMA Housing Heatmap</h2>
+      <h2>Interactive Dual Axis Chart</h2>
 
       {loading && <p>Loading heatmap data...</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
