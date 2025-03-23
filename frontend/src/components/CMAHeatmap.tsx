@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend
+} from "recharts";
 
 interface HeatmapData {
   cma: string;
@@ -9,15 +18,43 @@ interface HeatmapData {
   avgHourlyEarnings: number;
 }
 
+// Custom Tooltip Component
+const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    // Merged data is available in payload[0].payload
+    const data = payload[0].payload;
+    return (
+      <div
+        style={{
+          backgroundColor: "white",
+          border: "1px solid #ccc",
+          padding: "10px"
+        }}
+      >
+        <p style={{ margin: 0 }}>{`${data.cma} - ${data.month}`}</p>
+        <p style={{ margin: 0 }}>{`Housing Completions: ${data.totalComplete}`}</p>
+        <p style={{ margin: 0 }}>{`Avg Hourly Earnings: $${data.avgHourlyEarnings.toFixed(2)}`}</p>
+      </div>
+    );
+  }
+  return null;
+};
+
 const CMAHeatmap: React.FC = () => {
   const [data, setData] = useState<HeatmapData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [filters, setFilters] = useState({ startDate: "2024-01", endDate: "2024-12", cma: "Hamilton" });
   const [error, setError] = useState<string | null>(null);
 
+  // Array of month names for nicer formatting.
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
   const fetchData = async () => {
     try {
-      const response = await axios.get(`/api/cma-heatmap`, {
+      const response = await axios.get(`/api/cma-line-chart`, {
         params: {
           cma: filters.cma,
           after: filters.startDate,
@@ -25,20 +62,27 @@ const CMAHeatmap: React.FC = () => {
         },
       });
   
-      // Log the entire response to check the structure
-      console.log('Response data:', response.data);
+      console.log("Response data:", response.data);
   
-      // Ensure the response has both totalCompletions and avgHourlyEarnings
-      if (response.data && response.data.housingData) {
+      if (response.data && response.data.housingData && response.data.employmentData) {
         const housingData = response.data.housingData;
+        const employmentData = response.data.employmentData;
   
-        const formattedData = housingData.map((entry: any) => ({
-          month: `${entry.year}-${String(entry.month).padStart(2, '0')}`, // e.g., "2024-01"
-          totalComplete: entry.totalCompletions,
-          avgHourlyEarnings: entry.avgHourlyEarnings, // Ensure this is correctly mapped
-        }));
+        // Merge housing and employment data by matching year and month.
+        const formattedData = housingData.map((housingEntry: any) => {
+          const matchingEmployment = employmentData.find((emp: any) =>
+            emp.year === housingEntry.year && emp.month === housingEntry.month
+          );
+          return {
+            cma: filters.cma,
+            // Format month as "October 2024" rather than "2024-10"
+            month: `${monthNames[housingEntry.month - 1]} ${housingEntry.year}`,
+            totalComplete: housingEntry.totalCompletions,
+            avgHourlyEarnings: matchingEmployment ? matchingEmployment.avgHourlyEarnings : 0,
+          };
+        });
   
-        setData(formattedData);  // Set the data for the chart
+        setData(formattedData);
         setLoading(false);
       } else {
         setError("Unexpected data format received.");
@@ -51,7 +95,6 @@ const CMAHeatmap: React.FC = () => {
     }
   };
   
-
   useEffect(() => {
     fetchData();
   }, [filters]);
@@ -98,22 +141,7 @@ const CMAHeatmap: React.FC = () => {
           <XAxis dataKey="month" />
           <YAxis yAxisId="left" />
           <YAxis yAxisId="right" orientation="right" />
-          <Tooltip
-            formatter={(value: any, name: string, props: any) => {
-              const payload = props.payload[0];
-              if (payload) {
-                const { cma, month, totalComplete, avgHourlyEarnings } = payload;
-                return [
-                  `${cma} - ${month}`,
-                  [
-                    `Housing Completions: ${totalComplete}`,
-                    `Avg Hourly Earnings: $${avgHourlyEarnings.toFixed(2)}`,
-                  ],
-                ];
-              }
-              return ["", ""];
-            }}
-          />
+          <Tooltip content={<CustomTooltip />} />
           <Legend />
           
           {/* Housing Completions Line */}

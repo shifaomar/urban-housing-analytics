@@ -27,7 +27,7 @@ public class CmaHeatMapController {
      * Returns a composite DTO containing aggregated monthly housing and employment data.
      */
     // the wildcard[ ? ] return type allows for a flexible return type. Meaning it can return an error or a CmaHeatMapDto type 
-    @GetMapping("/cma-heatmap")
+    @GetMapping("/cma-line-chart")
     public ResponseEntity<?> getCmaHeatmapData(
             @RequestParam String cma,
             @RequestParam String after,

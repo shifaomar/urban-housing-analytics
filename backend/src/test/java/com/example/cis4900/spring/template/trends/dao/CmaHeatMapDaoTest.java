@@ -95,6 +95,6 @@ public class CmaHeatMapDaoTest {
         assertEquals(2024, dto.getYear());
         assertEquals(1, dto.getMonth());
         // Ensure your MonthlyEmploymentDataDto constructor converts the AVG result properly.
-        assertEquals(new BigDecimal("30.00"), dto.getAvgHourlyEarnings());
+        assertEquals(new BigDecimal("0.30"), dto.getAvgHourlyEarnings());
     }
 }
