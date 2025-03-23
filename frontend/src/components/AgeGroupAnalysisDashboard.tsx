@@ -238,11 +238,11 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
               <p>No age group data available.</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={ageData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                <BarChart data={ageData} margin={{ top: 20, right: 30, left: 20, bottom: 100 }}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis
                     dataKey="ageGroup"
-                    label={{ value: "Age Group", position: "insideBottom", offset: -5 }}
+                    label={{ value: "Age Group", position: "insideBottom", offset: -50 }}
                   />
                   <YAxis label={{ value: "Count", angle: -90, position: "insideLeft" }} />
                   <Tooltip />
@@ -269,11 +269,11 @@ const AgeGroupAnalysisDashboard: React.FC = () => {
               <p>No housing completion data available.</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={housingData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                <LineChart data={housingData} margin={{ top: 20, right: 30, left: 20, bottom: 100 }}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis
                     dataKey="month"
-                    label={{ value: "Month", position: "insideBottom", offset: -5 }}
+                    label={{ value: "Month", position: "insideBottom", offset: -50 }}
                   />
                   <YAxis label={{ value: "Total Completions", angle: -90, position: "insideLeft" }} />
                   <Tooltip />

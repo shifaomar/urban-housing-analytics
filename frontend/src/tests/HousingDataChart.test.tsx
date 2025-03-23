@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import HousingDataChart from "../components/HousingDataChart";
 import App from "../App";
 import React from "react";
@@ -16,7 +16,7 @@ jest.mock("axios", () => ({
               rowStarts: 30,
               aptOtherStarts: 20,
               totalStarts: 300,
-            }
+            },
           ],
           completions: [
             {
@@ -25,8 +25,8 @@ jest.mock("axios", () => ({
               rowComplete: 25,
               aptOtherComplete: 15,
               totalComplete: 260,
-            }
-          ]
+            },
+          ],
         },
         Hamilton: {
           starts: [
@@ -36,7 +36,7 @@ jest.mock("axios", () => ({
               rowStarts: 15,
               aptOtherStarts: 10,
               totalStarts: 145,
-            }
+            },
           ],
           completions: [
             {
@@ -45,9 +45,9 @@ jest.mock("axios", () => ({
               rowComplete: 10,
               aptOtherComplete: 5,
               totalComplete: 120,
-            }
-          ]
-        }
+            },
+          ],
+        },
       },
     })
   ),
@@ -57,9 +57,8 @@ jest.mock("axios", () => ({
 describe("HousingDataChart Component", () => {
   it("renders the chart title", async () => {
     render(<HousingDataChart />);
-    // Look for the chart title in the document
     expect(
-      screen.getByText("Housing Starts and Completions Breakdown")
+      await screen.findByText("Housing Starts and Completions Breakdown")
     ).toBeInTheDocument();
   });
 });
@@ -68,11 +67,14 @@ describe("HousingDataChart Component", () => {
 describe("App Component", () => {
   it("renders the project title", () => {
     render(<App />);
-    expect(screen.getByText("Project Pitch")).toBeInTheDocument();
+    expect(
+      screen.getByText("Urban Housing Insights Dashboard")
+    ).toBeInTheDocument();
   });
 
-  it("renders the housing data chart component", () => {
+  it("renders the housing data chart component after clicking the tab", () => {
     render(<App />);
+    fireEvent.click(screen.getByText("Housing Overview"));
     expect(
       screen.getByText("Housing Starts and Completions Breakdown")
     ).toBeInTheDocument();
