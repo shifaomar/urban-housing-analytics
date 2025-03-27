@@ -11,6 +11,8 @@ import {
   CartesianGrid
 } from "recharts";
 
+
+
 // Update API interfaces to reflect the actual monthly record structure
 interface MonthlyRecordStarts {
   year: number;
@@ -85,13 +87,15 @@ const HousingDataChart: React.FC = () => {
     });
   };
 
+  import { HousingDataFactory } from './HousingDataFactory';
+
   useEffect(() => {
     axios
       .get<APIHousingData>(
         "/api/housings/comparison?cities=Toronto,Hamilton&after=2024-01&before=2024-12"
       )
       .then((response) => {
-        const transformed = transformData(response.data);
+        const transformed = HousingDataFactory.transformData(response.data);
         setData(transformed);
         setLoading(false);
       })
